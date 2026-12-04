@@ -51,9 +51,9 @@ function findDesktopArticle(id) {
     (id === LITE_ZHIHU_SOURCE.id ? LITE_ZHIHU_SOURCE : null);
 }
 
-async function openReferencedZhihuArticle(article) {
+async function openReferencedZhihuArticle(article, anchor = null) {
   if (article.sourceUrl) {
-    openZhihuReader(article);
+    openZhihuReader(article, anchor);
     return;
   }
 
@@ -61,7 +61,7 @@ async function openReferencedZhihuArticle(article) {
   const previousModal = modal;
   try {
     const original = await loadZhihuDemoArticle();
-    if (view === previousView && modal === previousModal) openZhihuReader(original);
+    if (view === previousView && modal === previousModal) openZhihuReader(original, anchor);
   } catch {
     if (view === previousView && modal === previousModal) toast('知乎来源暂时无法读取，请稍后再试。');
   }
@@ -137,7 +137,7 @@ function clearZhihuReadings() {
   }
 }
 
-function openZhihuReader(article) {
+function openZhihuReader(article, anchor = null) {
   const alreadyReading = view === 'reader' && zhihuReading.record.id === article.id;
   const previous = alreadyReading ? zhihuReading.previous : {
     view,
@@ -148,12 +148,13 @@ function openZhihuReader(article) {
     detailScroll: $('overlay').querySelector('.modal-body')?.scrollTop || 0,
     reader: view === 'reader' ? zhihuReading : null,
   };
-  zhihuReading = { record: article, previous };
+  zhihuReading = { record: article, previous, anchor };
   closeModal();
   view = 'reader';
   render();
   window.scrollTo(0, 0);
   $('zhihu-reader-title').focus({ preventScroll: true });
+  requestAnimationFrame(() => $('zhihu-excerpt-target')?.scrollIntoView({ block: 'center' }));
 }
 
 function closeZhihuReader() {
@@ -174,7 +175,17 @@ function closeZhihuReader() {
 }
 
 function renderZhihuReader() {
-  const { record: article, previous } = zhihuReading;
+  const { record: article, previous, anchor } = zhihuReading;
+  const paragraphs = (article.text || '').split('\n');
+  const index = /^p-[1-9]\d*$/.test(anchor?.paragraphId) ? Number(anchor.paragraphId.slice(2)) - 1 : -1;
+  const paragraph = paragraphs[index];
+  const start = anchor?.offset;
+  const end = start + (anchor?.text?.length || 0);
+  const located = anchor?.text && anchor.contentId === article.contentId && anchor.scope === article.contentScope &&
+    Number.isInteger(start) && start >= 0 && paragraph?.slice(start, end) === anchor.text;
+  const summary = located ? paragraphs.map((line, i) => i === index
+    ? `${esc(line.slice(0, start))}<mark id="zhihu-excerpt-target">${esc(anchor.text)}</mark>${esc(line.slice(end))}`
+    : esc(line)).join('\n') : esc(article.text);
   const notes = data.notes.filter((note) => note.article === article.id);
   const backLabel = !previous.modal && previous.view === 'history' ? '返回浏览库' : '返回上一页';
 
@@ -186,7 +197,8 @@ function renderZhihuReader() {
     <article id="zhihu-reader" class="zhihu-card" data-article-id="${esc(article.id)}" data-content-id="${esc(article.contentId)}" aria-labelledby="zhihu-reader-title">
       <p class="zhihu-meta"><span class="pill">知乎内容摘要</span>${article.author ? `<span>${esc(article.author)}</span>` : ''}${article.captureMode === 'integration-test' ? '<span class="pill">联调模拟</span>' : ''}</p>
       <h1 id="zhihu-reader-title" class="detail-title" tabindex="-1">${esc(article.title)}</h1>
-      <div id="zhihu-summary" class="detail-text">${esc(article.text)}</div>
+      ${anchor && !located ? '<p class="muted" role="status">当前来源无法定位到该句</p>' : ''}
+      <div id="zhihu-summary" class="detail-text">${summary}</div>
       <section class="detail-section" aria-label="关联随记">
         <h3>关联随记${notes.length ? ` · ${notes.length} 条` : ''}</h3>
         ${notes.length ? notes.map((note) => entryRow({ ...note, kind: 'note' })).join('') : '<p class="muted">暂无关联随记</p>'}

@@ -206,9 +206,47 @@ function updateLibraryState(update, fallback) {
   return writeLibraryState(next) ? next : null;
 }
 
+// Read-only fixtures for the two note shapes expected from 即聊即记.
+const demoNoteDetails = {
+  'lite-note-01': {
+    kind: 'comment',
+    anchor: { contentId: '2544946903432148751', scope: 'summary', paragraphId: 'p-3', offset: 0,
+      text: '也许没有绝对的正确，只是一种个人选择。' },
+  },
+  'lite-note-02': {
+    kind: 'conversation',
+    anchor: { contentId: '2544946903432148751', scope: 'summary', paragraphId: 'p-12', offset: 0,
+      text: '将世俗意义的成就，放在生活选择的价值天平，其实与书的意旨背道而驰。' },
+    sessionId: 'demo-instant-note-02',
+    messages: [
+      { id: 'instant-note-02-1', role: 'user', content: '我其实不太认同他对待家人的方式。看到这儿还挺生气的。' },
+      { id: 'instant-note-02-2', role: 'assistant', content: '摘要里谈到别用世俗成就衡量生活选择。就算他后来成了画家，你对他离开时的态度也还是介意吗？' },
+      { id: 'instant-note-02-3', role: 'user', content: '更在意他的态度。我能理解他想改变，但我希望他至少肯坐下来把话讲清楚。' },
+      { id: 'instant-note-02-4', role: 'assistant', content: '你在意的是，做自己的选择时也给别人留一点说话的余地。' },
+    ],
+  },
+};
+
+function noteReadingDetail(note) {
+  return note.readingDetail || (note.isDemo ? demoNoteDetails[note.id] : null);
+}
+
+function noteConversationMaterials(notes) {
+  return notes.flatMap(note => {
+    const detail = noteReadingDetail(note);
+    if (detail?.kind !== 'conversation' || !detail.sessionId || !detail.messages?.length) return [];
+    return [{
+      sessionId: detail.sessionId,
+      title: '随记中的阅读讨论',
+      source: { title: source(note)?.title },
+      messages: detail.messages.map(({ id, role, content }) => ({ id, role, content })),
+    }];
+  });
+}
+
 function demoRecordLabel(record) {
   if (record.isDemo) return ' · 模拟演示';
-  if (record.hasDemoSources) return ' · 含模拟随记';
+  if (record.hasDemoSources) return record.sourceRefs?.some((ref) => ref.type === 'conversation') ? ' · 含演示素材' : ' · 含模拟随记';
   return '';
 }
 

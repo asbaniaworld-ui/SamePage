@@ -1,10 +1,26 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { resolve, extname, join } from 'node:path';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 import { createCompanionChat } from '../src/companion-api.mjs';
+import { createJournalGenerator } from '../src/journal-api.mjs';
 
 const desktop = ['SamePage_Desktop_Dev.html', 'text/html'];
+const bookmarkFolders = process.env.SAMEPAGE_BOOKMARK_DIR
+  ? [resolve(process.env.SAMEPAGE_BOOKMARK_DIR)]
+  : ['../书签图片/', '../../../书签图片/'].map(path => fileURLToPath(new URL(path, import.meta.url)));
+const imageTypes = new Map([['.jpg', 'image/jpeg'], ['.jpeg', 'image/jpeg'], ['.png', 'image/png'], ['.webp', 'image/webp']]);
+async function bookmarkFiles() {
+  for (const folder of bookmarkFolders) {
+    try {
+      const entries = await readdir(folder, { withFileTypes: true });
+      return { folder, files: entries.filter(entry => entry.isFile() && imageTypes.has(extname(entry.name).toLowerCase())) };
+    } catch (error) {
+      if (!['ENOENT', 'ENOTDIR'].includes(error.code)) throw error;
+    }
+  }
+  return { files: [] };
+}
 const assets = new Map([
   ['/', desktop],
   ['/SamePage_Desktop_Dev.html', desktop],
@@ -12,13 +28,24 @@ const assets = new Map([
   ['/src/demo-library.js', ['src/demo-library.js', 'text/javascript']],
   ['/src/zhihu-reading.js', ['src/zhihu-reading.js', 'text/javascript']],
   ['/src/companion-chat.js', ['src/companion-chat.js', 'text/javascript']],
+  ['/src/reading-conversations.js', ['src/reading-conversations.js', 'text/javascript']],
+  ['/src/journal-mode.js', ['src/journal-mode.js', 'text/javascript']],
+  ['/src/bookmark.js', ['src/bookmark.js', 'text/javascript']],
+  ['/data/bookmark-art.json', ['data/bookmark-art.json', 'application/json']],
   ['/data/demo/zhihu_content.json', ['data/demo/zhihu_content.json', 'application/json']],
+  ['/data/demo/reading-conversations.json', ['data/demo/reading-conversations.json', 'application/json']],
 ]);
-export function createDesktopServer({ chat = createCompanionChat() } = {}) {
+export function createDesktopServer({ chat = createCompanionChat(), journal = createJournalGenerator() } = {}) {
+  const bookmark = createJournalGenerator({ bookmark: true });
   return createServer(async (request, response) => {
     const pathname = request.url.split('?')[0];
     if (pathname === '/api/companion/chat') {
       if (request.method === 'POST') await chat(request, response);
+      else response.writeHead(405, { Allow: 'POST' }).end();
+      return;
+    }
+    if (pathname === '/api/journal/generate' || pathname === '/api/bookmark/quote') {
+      if (request.method === 'POST') await (pathname.endsWith('/quote') ? bookmark : journal)(request, response);
       else response.writeHead(405, { Allow: 'POST' }).end();
       return;
     }
@@ -27,7 +54,26 @@ export function createDesktopServer({ chat = createCompanionChat() } = {}) {
       return;
     }
 
-    const route = assets.get(pathname);
+    if (pathname === '/api/bookmark/images' || pathname.startsWith('/bookmark-images/')) {
+      try {
+        const { folder, files } = await bookmarkFiles();
+        const list = pathname === '/api/bookmark/images';
+        const entry = files.find(file => pathname === '/bookmark-images/' + encodeURIComponent(file.name));
+        if (!list && !entry) { response.writeHead(404).end(); return; }
+        const body = list
+          ? Buffer.from(JSON.stringify(files.map(file => '/bookmark-images/' + encodeURIComponent(file.name))))
+          : await readFile(join(folder, entry.name));
+        const type = list ? 'application/json; charset=utf-8' : imageTypes.get(extname(entry.name).toLowerCase());
+        response.writeHead(200, { 'Content-Type': type, 'Content-Length': body.length, 'Cache-Control': 'no-store' })
+          .end(request.method === 'HEAD' ? undefined : body);
+      } catch (error) {
+        response.writeHead(error.code === 'ENOENT' ? 404 : 500).end();
+      }
+      return;
+    }
+
+    const route = assets.get(pathname) || (/^\/assets\/bookmark-art\/met-\d+\.jpg$/.test(pathname)
+      ? [pathname.slice(1), 'image/jpeg'] : null);
     if (!route) {
       response.writeHead(404).end();
       return;

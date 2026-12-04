@@ -16,6 +16,15 @@ function companionNotes(newlyReferenced) {
   });
 }
 
+function companionConversations() {
+  return [...noteConversationMaterials(selectedNotes()), ...selectedReadingConversations().map((conversation) => ({
+    sessionId: conversation.sessionId,
+    title: conversation.title,
+    ...(conversation.source ? { source: { title: conversation.source.title, summary: conversation.source.summary } } : {}),
+    messages: conversation.messages.map(({ id, role, content }) => ({ id, role, content })),
+  }))];
+}
+
 function renderCompanionMessage(message, index) {
   const author = message.role === 'user' ? '我' : message.role === 'assistant' ? 'SamePage 书友' : message.label || '随记提示';
   const modelReply = message.role === 'assistant';
@@ -31,7 +40,7 @@ function renderCompanionMessage(message, index) {
 
 function queueCompanionReply(intent, { message = '', history = companionHistory(work.messages), refs = [] } = {}) {
   if (work.activeReply) return;
-  const reply = { role: 'assistant', text: '', status: 'waiting', request: { intent, history, message }, refsForRequest: refs };
+  const reply = { id: `journal-${work.sessionId}-${uid()}`, role: 'assistant', text: '', status: 'waiting', request: { intent, history, message }, refsForRequest: refs };
   work.messages.push(reply);
   work.lastReply = reply;
   requestCompanionReply(work, reply);
@@ -44,7 +53,7 @@ function send() {
   const history = companionHistory(work.messages);
   work.messageText = '';
   work.additions.push(text);
-  work.messages.push({ role: 'user', text });
+  work.messages.push({ id: `journal-${work.sessionId}-${uid()}`, role: 'user', text });
   queueCompanionReply('message', { message: text, history });
 }
 
@@ -99,7 +108,7 @@ async function requestCompanionReply(session, reply) {
   try {
     const response = await fetch('/api/companion/chat', {
       method: 'POST', signal: controller.signal, headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...reply.request, notes: companionNotes(reply.refsForRequest) }),
+      body: JSON.stringify({ ...reply.request, notes: companionNotes(reply.refsForRequest), conversations: companionConversations() }),
     });
     await consumeCompanionResponse(response, (delta) => {
       if (session.activeReply !== attempt) return;

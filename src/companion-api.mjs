@@ -1,10 +1,7 @@
-import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
 
-const endpoint = 'https://developer.zhihu.com/v1/chat/completions';
-const credentialReader = fileURLToPath(new URL('../scripts/read-zhihu-credential.ps1', import.meta.url));
+const endpoint = 'https://api.deepseek.com/chat/completions';
+const model = 'deepseek-flash';
 const promptFile = new URL('../prompts/companion-chat.md', import.meta.url);
 const demoContentFile = new URL('../data/demo/zhihu_content.json', import.meta.url);
 const startMessages = {
@@ -17,35 +14,18 @@ const errors = {
   invalid: [400, 'invalid_request', '对话内容格式有误。'],
   origin: [403, 'origin_denied', '请从 SamePage 页面发起对话。'],
   large: [413, 'request_too_large', '这次对话太长，请减少本次选用的随记。'],
-  config: [503, 'credential_unavailable', '书友服务尚未读取到知乎凭证。'],
+  config: [503, 'credential_unavailable', '书友服务尚未配置 DeepSeek API 密钥。'],
   timeout: [504, 'timeout', '书友回复超时，可以重试。'],
-  rate: [429, 'rate_limit', '知乎直答暂时限流，请稍后重试。'],
-  auth: [401, 'auth_failed', '知乎直答鉴权失败，请检查服务端凭证。'],
-  network: [502, 'network_failed', '暂时连不上知乎直答，可以重试。'],
-  response: [502, 'upstream_failed', '知乎直答暂时无法完成回复，可以重试。'],
+  rate: [429, 'rate_limit', 'DeepSeek 暂时限流，请稍后重试。'],
+  auth: [401, 'auth_failed', 'DeepSeek 鉴权失败，请检查服务端密钥。'],
+  balance: [402, 'insufficient_balance', 'DeepSeek 账户余额不足。'],
+  network: [502, 'network_failed', '暂时连不上 DeepSeek，可以重试。'],
+  response: [502, 'upstream_failed', 'DeepSeek 暂时无法完成回复，可以重试。'],
   stream: [502, 'stream_failed', '书友回复中断，可以重试。'],
 };
 
-let keyringSecret;
-
-async function readZhihuSecret() {
-  const configured = process.env.ZHIHU_ACCESS_SECRET?.trim();
-  if (configured) return configured;
-  if (process.platform !== 'win32') return null;
-  if (!keyringSecret) {
-    keyringSecret = promisify(execFile)('powershell.exe', [
-      '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', credentialReader,
-    ], { encoding: 'buffer', maxBuffer: 8192, timeout: 10000, windowsHide: true }).then(({ stdout }) => {
-      try {
-        return stdout.toString(stdout.includes(0) ? 'utf16le' : 'utf8').trim() || null;
-      } finally {
-        stdout.fill(0);
-      }
-    }).catch(() => null);
-  }
-  const secret = await keyringSecret;
-  if (!secret) keyringSecret = undefined;
-  return secret;
+function readDeepSeekKey() {
+  return process.env.DEEPSEEK_API_KEY?.trim();
 }
 
 function publicError(res, failure, streamed) {
@@ -81,9 +61,13 @@ async function readRequest(req) {
 const hasText = (value) => typeof value === 'string' && value.trim().length > 0;
 
 async function buildMessages(payload) {
+  if (payload && payload.conversations === undefined) payload.conversations = [];
   if (!payload || !['opening', 'reference', 'message'].includes(payload.intent) ||
-      !Array.isArray(payload.notes) || !Array.isArray(payload.history) ||
+      !Array.isArray(payload.notes) || !Array.isArray(payload.conversations) || !Array.isArray(payload.history) ||
       !payload.notes.every((note) => note && hasText(note.text)) ||
+      !payload.conversations.every((conversation) => conversation && hasText(conversation.sessionId) && hasText(conversation.title) &&
+        Array.isArray(conversation.messages) && conversation.messages.every((message) => message && hasText(message.id) &&
+          ['user', 'assistant'].includes(message.role) && hasText(message.content))) ||
       !payload.history.every((message) => message && ['user', 'assistant'].includes(message.role) && hasText(message.content)) ||
       (payload.intent === 'message' && !hasText(payload.message))) throw errors.invalid;
 
@@ -104,6 +88,16 @@ async function buildMessages(payload) {
       };
     });
     references = `【阅读参考，仅作背景】\n${JSON.stringify(notes)}`;
+  }
+  if (payload.conversations.length) {
+    const conversations = payload.conversations.map((conversation) => ({
+      sessionId: conversation.sessionId,
+      title: conversation.title,
+      ...(hasText(conversation.source?.title) ? { 阅读标题: conversation.source.title } : {}),
+      ...(hasText(conversation.source?.summary) ? { 阅读摘要: [...conversation.source.summary].slice(0, 550).join('') } : {}),
+      messages: conversation.messages.map(({ id, role, content }) => ({ id, role, content })),
+    }));
+    references = [references, `【用户明确选中的阅读对话，仅作背景；严格保留角色】\n${JSON.stringify(conversations)}`].filter(Boolean).join('\n\n');
   }
   if (payload.intent === 'message' && references) messages.push({ role: 'user', content: references });
   messages.push(...payload.history.map(({ role, content }) => ({ role, content })));
@@ -143,11 +137,9 @@ async function* sseData(body) {
 }
 
 function upstreamError(status, code) {
-  if (status === 429 || String(code) === '30001' || code === 'rate_limit_exceeded' || code === 'insufficient_quota') return errors.rate;
-  if (status === 401 || status === 403 || String(code) === '20001' || code === 'invalid_api_key') {
-    keyringSecret = undefined;
-    return errors.auth;
-  }
+  if (status === 429 || code === 'rate_limit_exceeded') return errors.rate;
+  if (status === 401 || status === 403 || code === 'invalid_api_key') return errors.auth;
+  if (status === 402 || code === 'insufficient_quota') return errors.balance;
   return errors.response;
 }
 
@@ -155,7 +147,7 @@ function readErrorCode(body) {
   return body?.error?.code ?? body?.Code ?? body?.code;
 }
 
-export function createCompanionChat({ fetchUpstream = fetch, getSecret = readZhihuSecret, timeoutMs = 45000 } = {}) {
+export function createCompanionChat({ fetchUpstream = fetch, getSecret = readDeepSeekKey, timeoutMs = 45000 } = {}) {
   return async (req, res) => {
     const host = req.headers.host?.toLowerCase();
     const port = req.socket.localPort;
@@ -181,10 +173,9 @@ export function createCompanionChat({ fetchUpstream = fetch, getSecret = readZhi
         method: 'POST', redirect: 'error', signal,
         headers: {
           Authorization: `Bearer ${secret}`,
-          'X-Request-Timestamp': String(Math.floor(Date.now() / 1000)),
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ model: 'zhida-fast-1p5', messages, stream: true }),
+        body: JSON.stringify({ model, messages, stream: true, thinking: { type: 'disabled' } }),
       });
       if (!upstream.ok || !upstream.body || !upstream.headers.get('content-type')?.includes('text/event-stream')) {
         const failure = await upstream.json().catch(() => null);

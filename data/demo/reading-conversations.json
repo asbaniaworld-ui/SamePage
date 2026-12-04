@@ -1,0 +1,34 @@
+[
+  {
+    "sessionId": "demo-reading-session-moon-001",
+    "title": "读《月亮与六便士》：坚定和代价",
+    "startedAt": "2026-12-03T12:18:00+08:00",
+    "isDemo": true,
+    "source": {
+      "id": "zhihu-2544946903432148751",
+      "title": "为什么我们都想成为斯特里克兰，却活成了思特里夫？",
+      "summary": "围绕选择、坚定以及选择背后的代价展开的阅读讨论。"
+    },
+    "messages": [
+      { "id": "demo-moon-m1", "role": "assistant", "createdAt": "2026-12-03T12:18:00+08:00", "content": "你最在意的，是他做选择时的坚定，还是这种坚定带来的代价？" },
+      { "id": "demo-moon-m2", "role": "user", "createdAt": "2026-12-03T12:19:00+08:00", "content": "我羡慕那种知道自己要什么的坚定，但不认同他把家人留在原地。" },
+      { "id": "demo-moon-m3", "role": "assistant", "createdAt": "2026-12-03T12:20:00+08:00", "content": "所以吸引你的不是离开本身，而是那份不含糊。你会担心坚定和自私之间很难分清吗？" },
+      { "id": "demo-moon-m4", "role": "user", "createdAt": "2026-12-03T12:21:00+08:00", "content": "会。我想改变，又不想用伤害别人来证明自己勇敢。" }
+    ]
+  },
+  {
+    "sessionId": "demo-reading-session-walk-001",
+    "title": "散步时想到的独处",
+    "startedAt": "2026-12-02T21:05:00+08:00",
+    "isDemo": true,
+    "source": {
+      "id": "demo-article-solitude",
+      "title": "一个人走路的时候",
+      "summary": "关于独处、安静和与人保持连接的短篇阅读背景。"
+    },
+    "messages": [
+      { "id": "demo-walk-m1", "role": "user", "createdAt": "2026-12-02T21:05:00+08:00", "content": "我喜欢一个人散步时没人催我，但走久了又会想找个人说话。" },
+      { "id": "demo-walk-m2", "role": "assistant", "createdAt": "2026-12-02T21:06:00+08:00", "content": "那种舒服和想念好像可以同时在。你通常在哪个瞬间最想开口？" }
+    ]
+  }
+]

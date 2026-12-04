@@ -18,7 +18,15 @@ async function createTestServer() {
   let cancelObserved = false;
   let timeoutCalls = 0;
   const calls = [];
-  const server = createDesktopServer({ chat: createCompanionChat({
+  const journal = async (request, response) => {
+    const chunks = [];
+    for await (const chunk of request) chunks.push(chunk);
+    const payload = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    const text = [...payload.notes.map((note) => note.text), ...payload.transcript.filter((message) => message.role === 'user').map((message) => message.content)].join('\n\n');
+    response.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    response.end(JSON.stringify({ title: '隔离测试日记', body: text }));
+  };
+  const server = createDesktopServer({ journal, chat: createCompanionChat({
     getSecret: async () => 'test-credential', timeoutMs: 2400,
     fetchUpstream: async (_url, { body, signal }) => {
       const messages = JSON.parse(body).messages;
@@ -112,6 +120,11 @@ async function verifyLive(page, url, report) {
   report.push({ scene: '继续对话一', user: secondTurn, ...second });
   assert.deepEqual(requests[1].history, [{ role: 'assistant', content: opening.text }]);
   assert.equal(requests[1].message, secondTurn);
+  if (process.argv.includes('--two-turns')) {
+    await shot(page, '02-live-multiturn.png');
+    console.log('LIVE PASS | Actual opening and one follow-up with measured first text and end-to-end time');
+    return;
+  }
 
   await writeMessage(page, thirdTurn);
   const third = await readReply(page, 2);
@@ -249,7 +262,14 @@ async function verifyReferencesAndDraft(page, testServer) {
 
 async function verify() {
   const testServer = live ? null : await createTestServer();
-  const url = testServer?.url || process.env.SAMEPAGE_TEST_URL || 'http://127.0.0.1:4173/';
+  let liveServer;
+  let url = testServer?.url || process.env.SAMEPAGE_TEST_URL;
+  if (live && !url) {
+    const { createDesktopServer } = await import('../scripts/serve-desktop.mjs');
+    liveServer = createDesktopServer().listen(0, '127.0.0.1');
+    await once(liveServer, 'listening');
+    url = `http://127.0.0.1:${liveServer.address().port}/`;
+  }
   const report = [];
   let browser;
   try {
@@ -273,6 +293,7 @@ async function verify() {
       await writeFile(join(screenshotDir, 'live-transcript.json'), `${JSON.stringify(report, null, 2)}\n`, 'utf8');
     }
     await browser?.close();
+    if (liveServer) await new Promise((resolve) => liveServer.close(resolve));
     if (testServer) await new Promise((resolve) => testServer.server.close(resolve));
   }
 }
