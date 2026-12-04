@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SamePage 阅读记录联调</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f5f5f7; color: #202124; font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif; }
+    main { max-width: 780px; margin: 0 auto; padding: 44px 24px; }
+    h1, h2 { line-height: 1.4; }
+    h1 { margin: 0 0 10px; }
+    h2 { font-size: 21px; margin: 12px 0; }
+    aside { margin: 0 0 22px; color: #5e5e66; }
+    article { border: 1px solid #dedee3; border-radius: 16px; padding: 24px; background: #fff; }
+    .note-panel { margin: 22px 0; }
+    #demo-note-form { display: grid; justify-items: start; gap: 8px; }
+    #demo-note-form textarea, #demo-note-form select { width: 100%; font: inherit; color: inherit; border: 1px solid #dedee3; border-radius: 8px; padding: 9px; }
+    #demo-note-form textarea { min-height: 92px; resize: vertical; }
+    #demo-note-status { margin: 0; min-height: 1.65em; }
+    .metadata { font-size: 13px; color: #5e5e66; margin: 0; }
+    .zhihu-preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; white-space: pre-wrap; color: #4c4c54; }
+    button, a { font: inherit; }
+    button { padding: 9px 14px; border: 0; border-radius: 8px; background: #0066cc; color: white; cursor: pointer; }
+    a { color: #0066cc; }
+    button:disabled { background: #8a8a93; cursor: default; }
+    #integration-status { min-height: 1.65em; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>SamePage 阅读记录联调</h1>
+    <aside>素材来自真实知乎来源。写入动作模拟「即聊即记」传入阅读记录，浏览库会标注「联调模拟」。</aside>
+    <article id="zhihu-catalog" hidden>
+      <p class="metadata" id="fixture-meta"></p>
+      <h2 id="fixture-title"></h2>
+      <p class="zhihu-preview" id="fixture-summary"></p>
+      <button id="simulate-reading" type="button">模拟写入阅读记录</button>
+    </article>
+    <p id="integration-status" role="status">正在读取联调素材…</p>
+    <article class="note-panel" aria-labelledby="demo-note-title">
+      <h2 id="demo-note-title">新增模拟随记</h2>
+      <form id="demo-note-form">
+        <label for="demo-note-text">随记内容</label>
+        <textarea id="demo-note-text" name="text" required></textarea>
+        <label for="demo-note-source">阅读来源</label>
+        <select id="demo-note-source" name="source">
+          <option value="independent">独立随记</option>
+          <option value="zhihu" disabled>关联真实知乎《月亮与六便士》回答</option>
+        </select>
+        <button type="submit">保存模拟随记</button>
+        <p id="demo-note-status" role="status"></p>
+      </form>
+    </article>
+    <a href="/">打开正式页面</a>
+  </main>
+  <script src="/src/demo-library.js"></script>
+  <script src="/src/zhihu-reading.js"></script>
+  <script>
+    const statusMessage = document.getElementById('integration-status');
+    const noteForm = document.getElementById('demo-note-form');
+    const noteStatus = document.getElementById('demo-note-status');
+
+    noteForm.onsubmit = (event) => {
+      event.preventDefault();
+      const text = noteForm.elements.text.value.trim();
+      if (!text) {
+        noteStatus.textContent = '请先输入随记内容。';
+        return;
+      }
+
+      const now = new Date();
+      const note = {
+        id: `demo-note-${crypto.randomUUID()}`,
+        date: localLibraryDate(0, now),
+        time: now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
+        article: noteForm.elements.source.value === 'zhihu' ? LITE_ZHIHU_SOURCE.id : null,
+        text,
+        isDemo: true,
+      };
+      const saved = updateLibraryState((state) => ({ ...state, notes: [...state.notes, note] }));
+      noteStatus.textContent = saved ? '已保存模拟随记。' : '随记保存失败，请检查浏览器的本地存储设置。';
+      if (saved) noteForm.reset();
+    };
+
+    async function loadIntegrationFixture() {
+      try {
+        const article = await loadZhihuDemoArticle();
+        noteForm.elements.source.querySelector('[value="zhihu"]').disabled = false;
+        document.getElementById('fixture-meta').textContent = ['真实知乎来源', zhihuTypeLabel(article), article.author].filter(Boolean).join(' · ');
+        document.getElementById('fixture-title').textContent = article.title;
+        document.getElementById('fixture-summary').textContent = article.text;
+        document.getElementById('simulate-reading').onclick = () => {
+          const result = recordZhihuOpening(article, { captureMode: 'integration-test' });
+          if (result.preserved) {
+            statusMessage.textContent = '已保留同一内容的原有浏览记录。';
+          } else {
+            statusMessage.textContent = result.saved ? '已写入联调模拟记录。' : '浏览记录写入失败，请检查浏览器的本地存储设置。';
+          }
+        };
+        document.getElementById('zhihu-catalog').hidden = false;
+        statusMessage.textContent = '';
+      } catch {
+        statusMessage.textContent = '联调素材加载失败，请确认本地服务正常后刷新。';
+      }
+    }
+
+    loadIntegrationFixture();
+  </script>
+</body>
+</html>
