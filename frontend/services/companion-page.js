@@ -57,6 +57,7 @@ let companionArticle = null;
 let companionSession = '';
 let companionSelection = '';
 let companionParagraph = '';
+let companionSending = false;
 
 function companionText(value) {
   return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
@@ -121,14 +122,22 @@ async function openCompanionArticle(article, record = true) {
     body.append(link);
   }
   if (record) {
-    queueLibraryOperation(async () => {
-      const result = await libraryRequest('/api/history', 'POST', {
-        id: article.id, content_id: article.content_id || article.id, title: article.title, author: article.author || '',
-        type: article.type || '', excerpt: article.excerpt || '', url: article.url || '', isDemo: !!article.isDemo,
-        platform: article.platform || (article.isDemo ? 'demo' : 'zhihu'), captureMode: article.isDemo ? 'demo' : 'user-reading'
-      });
-      if (result.ok !== true) throw new Error('服务器未确认浏览记录');
-    }).catch(() => toast('浏览记录未能保存，重新打开内容可重试。'));
+    const payload = {
+      id: article.id, content_id: article.content_id || article.id, title: article.title, author: article.author || '',
+      type: article.type || '', excerpt: article.excerpt || '', url: article.url || '', isDemo: !!article.isDemo,
+      platform: article.platform || (article.isDemo ? 'demo' : 'zhihu'), captureMode: article.isDemo ? 'demo' : 'user-reading'
+    };
+    const writeHistory = async () => {
+      if (typeof queueLibraryOperation === 'function' && typeof libraryRequest === 'function') {
+        const result = await queueLibraryOperation(() => libraryRequest('/api/history', 'POST', payload));
+        if (result.ok !== true) throw new Error('服务器未确认浏览记录');
+        return;
+      }
+      const response = await fetch('/api/history', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.ok !== true) throw new Error(data.error || '浏览记录未能保存');
+    };
+    writeHistory().catch(() => { if (window.toast) window.toast('浏览记录未能保存，重新打开内容可重试。'); });
   }
   const box = document.getElementById('companion-messages');
   box.replaceChildren();
@@ -139,8 +148,14 @@ async function searchCompanion(event) {
   event.preventDefault();
   const mount = document.getElementById('companion-results');
   mount.textContent = '正在搜索知乎…';
-  const response = await fetch('/api/zhihu/search', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: document.getElementById('companion-query').value.trim(), count: 5 }) });
-  const data = await response.json();
+  let response, data;
+  try {
+    response = await fetch('/api/zhihu/search', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: document.getElementById('companion-query').value.trim(), count: 5 }) });
+    data = await response.json();
+  } catch {
+    mount.textContent = '暂时无法连接搜索服务，请检查本地服务后重试。';
+    return;
+  }
   mount.replaceChildren();
   if (!response.ok || !data.ok) {
     mount.textContent = data.message || '知乎搜索暂时不可用。';
@@ -164,52 +179,78 @@ function addCompanionBubble(role, text, id) {
   const box = document.getElementById('companion-messages');
   const row = document.createElement('article');
   row.className = `companion-msg ${role}`;
+  row._sourceArticle = companionArticle;
   row.innerHTML = `<div>${companionText(text)}</div>${role === 'user' ? '<button type="button" class="plain">记下来</button>' : ''}`;
-  const button = row.querySelector('button');
-  if (button) {
-    const article = companionArticle;
-    const noteId = uid();
-    button.addEventListener('click', () => saveCompanionNote(button, text, id, noteId, article));
+  const saveButton = row.querySelector('button');
+  if (saveButton) {
+    saveButton.dataset.sourceMessageId = id || '';
+    saveButton.addEventListener('click', (event) => saveCompanionNote(text, event.currentTarget.dataset.sourceMessageId, event.currentTarget, row._sourceArticle));
   }
   box.append(row);
   box.scrollTop = box.scrollHeight;
+  return row;
 }
 
-async function saveCompanionNote(button, text, id, noteId, article) {
-  button.disabled = true;
+async function saveCompanionNote(text, id, button, article = companionArticle) {
+  if (button) button.disabled = true;
   try {
-    const result = await queueLibraryOperation(() => libraryRequest('/api/notes', 'POST', {
-      id: noteId, text, source_message_id: id || '', content_id: article?.id || '', article: article?.id || '',
+    const payload = {
+      text, source_message_id: id || '', content_id: article?.content_id || article?.id || '', article: article?.id || '',
       content_title: article?.title || '', content_url: article?.url || '', isDemo: !!article?.isDemo
-    }));
-    if (result.ok !== true) throw new Error('服务器未确认随记');
-    button.textContent = '已记下';
-    toast('已存入随记，日记库可以看到');
+    };
+    let data;
+    if (typeof queueLibraryOperation === 'function' && typeof libraryRequest === 'function') {
+      data = await queueLibraryOperation(() => libraryRequest('/api/notes', 'POST', payload));
+    } else {
+      const response = await fetch('/api/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      data = await response.json();
+      if (!response.ok) data = { ok: false, error: data.error || '保存失败' };
+    }
+    if (window.toast) window.toast(data.ok === true ? '已存入随记，日记库可以看到' : (data.error || '保存失败'));
+    if (data.ok === true && button) button.textContent = '已记下';
+    else if (button) button.disabled = false;
   } catch {
-    button.disabled = false;
-    toast('随记未能保存，可以重试。');
+    if (window.toast) window.toast('暂时无法保存，请检查本地服务后重试');
+    if (button) button.disabled = false;
   }
 }
 
 async function sendCompanion(text) {
   const value = text.trim();
-  if (!value) return;
+  if (!value || companionSending) return;
+  companionSending = true;
+  const sendButton = document.querySelector('#companion-form button[type="submit"]');
+  if (sendButton) sendButton.disabled = true;
   document.getElementById('companion-input').value = '';
-  addCompanionBubble('user', value);
-  const response = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-    text: value,
-    session_id: companionSession,
-    context: companionArticle ? {
-      title: companionArticle.title, author: companionArticle.author || '', excerpt: companionArticle.excerpt || '',
-      content_id: companionArticle.id, url: companionArticle.url || '', selected_text: companionSelection,
-      paragraph_index: companionParagraph, is_demo: !!companionArticle.isDemo
-    } : {}
-  })});
-  const data = await response.json();
-  addCompanionBubble('assistant', data.assistant?.content || data.error || '发送失败');
-  const debug = document.getElementById('companion-debug');
-  if (debug && data.decision) debug.textContent = JSON.stringify(data.decision, null, 2);
-  if (data.save_note && window.toast) window.toast('已存入随记，日记库可以看到');
+  const userBubble = addCompanionBubble('user', value);
+  const userSaveButton = userBubble.querySelector('button');
+  if (userSaveButton) userSaveButton.disabled = true;
+  const requestSession = companionSession;
+  try {
+    const response = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+      text: value,
+      session_id: companionSession,
+      context: companionArticle ? {
+        title: companionArticle.title, author: companionArticle.author || '', excerpt: companionArticle.excerpt || '',
+        content_id: companionArticle.content_id || companionArticle.id, url: companionArticle.url || '', selected_text: companionSelection,
+        paragraph_index: companionParagraph, is_demo: !!companionArticle.isDemo
+      } : {}
+    })});
+    const data = await response.json();
+    if (data.user?.id) userSaveButton.dataset.sourceMessageId = data.user.id;
+    if (userSaveButton) userSaveButton.disabled = false;
+    if (requestSession !== companionSession) return;
+    addCompanionBubble('assistant', data.assistant?.content || data.message || data.error || '发送失败');
+    const debug = document.getElementById('companion-debug');
+    if (debug && data.decision) debug.textContent = JSON.stringify(data.decision, null, 2);
+    if (response.ok && data.save_note && window.toast) window.toast('已存入随记，日记库可以看到');
+  } catch {
+    if (userSaveButton) userSaveButton.disabled = false;
+    addCompanionBubble('assistant', '暂时无法发送，请检查本地服务后重试。');
+  } finally {
+    companionSending = false;
+    if (sendButton) sendButton.disabled = false;
+  }
 }
 
 async function openCompanionPrefs() {

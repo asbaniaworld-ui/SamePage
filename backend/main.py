@@ -13,7 +13,7 @@ from backend.agent.companion import handle_chat
 from backend.agent.journal import CHAT_ERRORS, JOURNAL_ERRORS, edit_journal, generate_journal, iter_chat
 from backend.config import host, port, root, secret_path, test_model, zhihu_secret
 from backend.database.connection import init_db
-from backend.services import llm, store, zhihu
+from backend.services import llm, store, suggest, zhihu
 
 STATIC = {
     ".html": "text/html; charset=utf-8",
@@ -165,6 +165,10 @@ class Handler(BaseHTTPRequestHandler):
             journal_id = store.save_journal(user_id, data)
             self.send_json({"ok": True, "journal_id": journal_id})
             return
+        if path == "/api/preferences/suggest":
+            payload = suggest.suggest_preferences(user_id)
+            self.send_json(payload, 200 if payload.get("ok") else 503)
+            return
         if path == "/api/preferences":
             store.update_preferences(user_id, data)
             self.send_json({"ok": True})
@@ -314,6 +318,9 @@ class Handler(BaseHTTPRequestHandler):
     def _static(self, path):
         base = root()
         if path == "/":
+            file = (base / "frontend" / "知乎专栏广场.html").resolve()
+            allowed = (base / "frontend").resolve()
+        elif path in ("/workspace", "/library"):
             file = (base / "frontend" / "index.html").resolve()
             allowed = (base / "frontend").resolve()
         elif path.startswith("/data/demo/"):

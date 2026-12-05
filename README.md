@@ -1,6 +1,8 @@
 # SamePage
 
-本地阅读书友。即聊即记、浏览库和日记库共用一个 Python 进程和一份 SQLite。
+本地阅读书友。阅读时可以选中句子和书友说话，把原话留下；之后在个人阅读空间里，用另一段对话把这些话收成能改、能回退的日记。
+
+静态知乎专栏页是书架和演示现场。真实外部内容以搜索摘要和原文链接进入。
 
 ## 启动
 
@@ -12,20 +14,34 @@ python scripts/start.py
 
 浏览器打开 `http://127.0.0.1:4180/`。
 
-首次打开页面会自动导入仓库随附的示例数据：2026-12-05 的 7 段共读聊天、4 篇日记和历史版本，可以直接查看、继续聊、编辑日记。示例行带「演示」标记，侧栏的「重置演示数据」可以清掉它们；设置 `SAMEPAGE_SAMPLE_DATA=0` 启动则不自动导入。数据文件是 `data/demo/shared-library.json`，导出时已去掉 `user_id` 等本机会话标识，不含任何密钥。
+- `/` 是专栏广场。文章右侧书友面板有即聊即记、浏览、日记。
+- `/library` 和 `/workspace` 都是个人阅读空间：即聊即记、浏览库、日记库。
 
-密钥放在本机 `.env`，不要写进前端。可以参考 `.env.example`：
+密钥只放在本机 `.env`，页面不能修改服务器密钥。可以参考 `.env.example`：
 
 - `DEEPSEEK_API_KEY`：没有它时，聊天和日记会说明未配置，不会假装生成。
 - `ZHIHU_ACCESS_SECRET`：没有它时，知乎搜索失败并说明原因。
-- `SAMEPAGE_TEST_MODEL=1`：只给自动测试用。日常启动不要打开。
+- `SAMEPAGE_TEST_MODEL=1`：只给自动测试用。打开后回复会标明测试模型，不算真实 DeepSeek。
 
-数据库默认是 `data/runtime/samepage.sqlite3`，已在 `.gitignore` 中排除。`.env`、`data/runtime/` 和会话密钥都不进仓库。
+数据库默认是 `data/runtime/samepage.sqlite3`。
+
+## Chrome 扩展
+
+在 `chrome://extensions/` 开启开发者模式，选择「加载未打包的扩展程序」，然后选中项目里的 `extension` 目录。
+
+扩展连接本机 `4181` 端口。在项目目录的 PowerShell 中启动服务：
+
+```powershell
+$env:PORT = "4181"
+python scripts/start.py
+```
+
+刷新知乎问题页或专栏文章页，点右下角的 S 打开书友。
 
 ## 测试
 
 ```
-python -m unittest tests/unit/test_recording.py tests/integration/test_flow.py -v
+python -m unittest tests.unit.test_recording tests.unit.test_memory tests.unit.test_config tests.unit.test_zhihu tests.unit.test_journal_evidence tests.integration.test_flow -v
 ```
 
-说明见 `docs/TEST_REPORT.md`。策略、接口和表结构见 `docs/AGENT_STRATEGY.md`、`docs/API.md`、`docs/DATABASE.md`。
+`python -m unittest discover -s tests` 发现不到这些模块。不要把测试模型结果写成真实模型通过。说明见 `docs/TEST_REPORT.md`。

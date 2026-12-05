@@ -50,8 +50,8 @@ function send() {
   if (!work || work.choosing || work.activeReply) return;
   const text = $('message')?.value.trim();
   if (!text) return;
+  work.quick = '';
   const history = companionHistory(work.messages);
-  work.generationError = '';
   work.messageText = '';
   work.additions.push(text);
   work.messages.push({ id: `journal-${work.sessionId}-${uid()}`, role: 'user', text });

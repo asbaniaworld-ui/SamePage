@@ -1,3 +1,5 @@
+> 历史记录：2026-12-04 另一目录上的核验，不代表当前整合版本。当前结果见 `docs/TEST_REPORT.md`。
+
 # V1.0 核验报告
 
 核验时间：2026-12-04 21:22–21:45（UTC+8）。对象是当时正在运行的本地整合工程 `e:\SZU\Project\2026\下\SamePage`，端口 `127.0.0.1:4180`。没有配置 `DEEPSEEK_API_KEY` 和 `ZHIHU_ACCESS_SECRET`，`SAMEPAGE_TEST_MODEL` 未开启。缺密钥时的失败按真实失败记录，不记为模型调用成功。

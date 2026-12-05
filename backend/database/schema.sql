@@ -6,8 +6,7 @@ CREATE TABLE IF NOT EXISTS preferences(
   memory_permission INTEGER,
   reading_interests TEXT DEFAULT '',
   note_assist_permission INTEGER DEFAULT 0,
-  demo_loaded INTEGER DEFAULT 0,
-  sample_loaded INTEGER DEFAULT 0
+  demo_loaded INTEGER DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS messages(
   id TEXT PRIMARY KEY,
@@ -78,6 +77,7 @@ CREATE TABLE IF NOT EXISTS journals(
   status TEXT,
   is_demo INTEGER DEFAULT 0,
   has_demo_sources INTEGER DEFAULT 0,
+  memory_permission INTEGER DEFAULT 0,
   created_at TEXT,
   updated_at TEXT,
   PRIMARY KEY (user_id, journal_id)

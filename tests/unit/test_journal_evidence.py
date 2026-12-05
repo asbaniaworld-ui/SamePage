@@ -20,3 +20,30 @@ class JournalEvidenceTest(unittest.TestCase):
             self.assertEqual(journal.extract_journal_material(payload), {
                 "time": ["昨晚"], "events": ["昨晚忘带钥匙"], "reflections": ["有点懊恼"],
             })
+
+    def test_generate_refuses_without_credentials(self):
+        payload = {
+            "notes": [{"id": "n1", "text": "灯还亮着"}],
+            "conversations": [],
+            "transcript": [],
+        }
+        with patch.object(journal, "test_model", return_value=False), \
+             patch.object(journal.llm, "configured", return_value=False):
+            with self.assertRaises(ValueError) as caught:
+                journal.generate_journal(payload)
+        self.assertEqual(str(caught.exception), "credential_unavailable")
+
+    def test_generate_refuses_when_nothing_is_verified(self):
+        payload = {
+            "notes": [],
+            "conversations": [],
+            "transcript": [{"id": "t1", "role": "user", "content": "你好"}],
+        }
+        with patch.object(journal, "test_model", return_value=False), \
+             patch.object(journal.llm, "configured", return_value=True), \
+             patch.object(journal, "extract_journal_material", return_value={"time": [], "events": [], "reflections": []}), \
+             patch.object(journal, "complete_journal_json") as complete:
+            with self.assertRaises(ValueError) as caught:
+                journal.generate_journal(payload)
+        self.assertEqual(str(caught.exception), "no_journal_material")
+        complete.assert_not_called()

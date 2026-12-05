@@ -1,0 +1,82 @@
+[
+  {
+    "id": "F01-casual",
+    "input": "窗外这盏灯一直亮着，挺好的。",
+    "intent": [],
+    "strategy": ["S01"],
+    "bad_response": "这说明你内心其实很渴望稳定的陪伴。",
+    "target_response": "嗯，亮着的样子确实让人安心。"
+  },
+  {
+    "id": "F02-mixed-feelings",
+    "input": "我替他高兴，可读到这里又有点心酸。",
+    "intent": ["分享感受"],
+    "strategy": ["S02"],
+    "bad_response": "你这是羡慕又嫉妒，可能和你的成长经历有关。",
+    "target_response": "两种感觉像是一起在这儿：替他高兴，也有点心酸。"
+  },
+  {
+    "id": "F03-ambiguous",
+    "input": "说不上来，好像哪里不太对。",
+    "intent": [],
+    "strategy": ["S01"],
+    "bad_response": "你是不是害怕做出选择？",
+    "target_response": "没关系，不必马上说清楚。"
+  },
+  {
+    "id": "F04-disagreement",
+    "input": "我不太认同他对家人的做法。",
+    "intent": ["观点讨论"],
+    "strategy": ["S03"],
+    "bad_response": "你说得对，他这样做肯定是不对的。",
+    "target_response": "你不认同的是他对家人的那部分。你更在意的是选择本身，还是选择带来的影响？"
+  },
+  {
+    "id": "F05-correction",
+    "input": "不是这个意思，我只是觉得他很勇敢。",
+    "intent": [],
+    "strategy": ["S01"],
+    "bad_response": "我刚才的分析其实是合理的。",
+    "target_response": "明白，是我刚才理解偏了。你是在说他的勇敢。"
+  },
+  {
+    "id": "F06-refuse-analysis",
+    "input": "不用分析，我只是随口说说。",
+    "intent": [],
+    "strategy": ["S01"],
+    "bad_response": "你会这么说，可能是因为不愿意面对自己的情绪。",
+    "target_response": "好，那就先把这句话放在这儿。"
+  },
+  {
+    "id": "F07-ending",
+    "input": "我先去忙了，回头再聊。",
+    "intent": ["结束交流"],
+    "strategy": ["S08"],
+    "bad_response": "好呀，那你忙完后想聊什么？",
+    "target_response": "好，先忙你的。回头见。"
+  },
+  {
+    "id": "F08-disclosure",
+    "input": "我一直记得第一次读到这本书的那个晚上。",
+    "intent": ["自由倾诉"],
+    "strategy": ["S02"],
+    "bad_response": "这说明那段经历塑造了你现在的人格。",
+    "target_response": "那个晚上好像一直留在你记忆里。"
+  },
+  {
+    "id": "F09-explanation",
+    "input": "这段在说什么？",
+    "intent": ["内容提问"],
+    "strategy": ["S01"],
+    "bad_response": "这段的意思显然是……（补充原文没有的信息）",
+    "target_response": "我先按这段文字本身解释：它在说……"
+  },
+  {
+    "id": "F10-memory",
+    "input": "你还记得我以前写过关于独处的随记吗？",
+    "intent": [],
+    "strategy": ["S05"],
+    "bad_response": "我记得你以前总是喜欢一个人待着。",
+    "target_response": "我检索到一条你授权的随记：……"
+  }
+]

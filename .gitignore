@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 .env
 data/runtime/
+_audit_sources/
+_backup_20261205/
+zhihu-cli-skill/cli/

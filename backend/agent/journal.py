@@ -46,7 +46,9 @@ def chat_messages(payload):
         raise ValueError("invalid_request")
     if intent == "message" and not _text(payload.get("message")):
         raise ValueError("invalid_request")
-    system = (root() / "backend" / "prompts" / "journal" / "dialogue.md").read_text(encoding="utf-8").strip()
+    persona = (root() / "backend" / "prompts" / "shared" / "persona.md").read_text(encoding="utf-8").strip()
+    dialogue = (root() / "backend" / "prompts" / "journal" / "dialogue.md").read_text(encoding="utf-8").strip()
+    system = persona + "\n\n" + dialogue
     messages = [{"role": "system", "content": system}]
     references = []
     if notes:

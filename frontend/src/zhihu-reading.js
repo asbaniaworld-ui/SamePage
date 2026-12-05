@@ -205,10 +205,7 @@ function renderZhihuReader() {
       <h1 id="zhihu-reader-title" class="detail-title" tabindex="-1">${esc(article.title)}</h1>
       ${anchor && !located ? '<p class="muted" role="status">当前来源无法定位到该句</p>' : ''}
       <div id="zhihu-summary" class="detail-text">${summary}</div>
-      <section class="detail-section" aria-label="关联随记">
-        <h3>关联随记${notes.length ? ` · ${notes.length} 条` : ''}</h3>
-        ${notes.length ? notes.map((note) => entryRow({ ...note, kind: 'note' })).join('') : '<p class="muted">暂无关联随记</p>'}
-      </section>
+      ${browseNotesMarkup(notes)}
       ${readZhihuReading(article.id) ? '<button class="plain danger zhihu-delete" id="zhihu-delete-reading" type="button">删除浏览记录</button>' : ''}
     </article>
   </section>`;
@@ -217,3 +214,56 @@ function renderZhihuReader() {
   const deleteButton = $('zhihu-delete-reading');
   if (deleteButton) deleteButton.onclick = () => deleteZhihuReading(article);
 }
+
+function fullChatTranscript(messages, mode) {
+  const rows = (messages || []).filter((message) => message && (message.role === 'user' || message.role === 'assistant') && message.content);
+  if (!rows.length) return '<p class="muted">这次聊天还没有内容。</p>';
+  if (mode === 'bubbles') {
+    return `<div class="chat-transcript chat-bubbles">${rows.map((message) => {
+      const mine = message.role !== 'assistant';
+      return `<div class="chat-bubble ${mine ? 'user' : 'assistant'}"><span class="who">${mine ? '我' : '阅读书友'}</span><p>${esc(message.content)}</p></div>`;
+    }).join('')}</div>`;
+  }
+  return `<div class="chat-transcript">${rows.map((message) => `<article class="chat-transcript-line ${message.role === 'assistant' ? 'assistant' : 'user'}"><b>${message.role === 'assistant' ? '书友' : '我'}</b><p>${esc(message.content)}</p></article>`).join('')}</div>`;
+}
+
+function collapsedChatList(messages, label) {
+  const rows = (messages || []).filter((message) => message && (message.role === 'user' || message.role === 'assistant') && message.content);
+  const name = label || '聊天记录';
+  const cards = rows.map((message) => {
+    const who = message.role === 'assistant' ? '书友' : '我';
+    const text = String(message.content);
+    const preview = text.replace(/\s+/g, ' ').slice(0, 42);
+    return `<article class="browse-chat-card"><button type="button" data-browse-chat="line"><b>${who}</b><span>${esc(preview)}</span></button><p hidden>${esc(text)}</p></article>`;
+  }).join('');
+  return `<div class="browse-chat"><button type="button" data-browse-chat="fold" data-fold-label="${esc(name)}" aria-expanded="false">${esc(name)} · ${rows.length} 条 · 展开</button><div class="browse-chat-list" hidden>${cards || '<p class="muted">这次阅读还没有聊天。</p>'}</div></div>`;
+}
+
+function browseNotesMarkup(notes) {
+  const highlights = (notes || []).filter((note) => note.record_mode === 'highlight');
+  const markHTML = highlights.length
+    ? highlights.map((note) => (typeof excerptAnchor === 'function' ? excerptAnchor(note) : `<button class="mark-excerpt" type="button" data-action="open-excerpt-chat" data-note-id="${esc(note.id)}"><span class="meta">摘录</span><p>${esc(note.original_text || note.text || '')}</p></button>`)).join('')
+    : '<p class="muted">还没有基于原文的摘录。在文章里选中文字，点「标记」。</p>';
+  return `<div class="detail-section"><h3>原文标记 · ${highlights.length}</h3>${markHTML}</div>`;
+}
+
+document.addEventListener('click', (event) => {
+  const line = event.target.closest('[data-browse-chat="line"]');
+  const fold = event.target.closest('[data-browse-chat="fold"]');
+  if (!line && !fold) return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (fold) {
+    const list = fold.parentElement.querySelector('.browse-chat-list');
+    if (!list) return;
+    const open = list.hidden;
+    list.hidden = !open;
+    fold.setAttribute('aria-expanded', String(open));
+    const count = list.querySelectorAll('.browse-chat-card').length;
+    const name = fold.dataset.foldLabel || '聊天记录';
+    fold.textContent = open ? `${name} · ${count} 条 · 收起` : `${name} · ${count} 条 · 展开`;
+    return;
+  }
+  const copy = line.parentElement.querySelector('p');
+  if (copy) copy.hidden = !copy.hidden;
+}, true);

@@ -1,4 +1,5 @@
 import os
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -6,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 os.environ.setdefault("SAMEPAGE_TEST_MODEL", "1")
 
-from backend.agent.companion import classify, extract_note_source, faithful_light, plan_notes, reading_context
+from backend.agent.companion import classify, decide, extract_note_source, faithful_light, plan_notes, reading_context
 from backend.agent.journal import apply_edit, edit_journal, user_material
 
 
@@ -29,6 +30,59 @@ class RecordingRulesTest(unittest.TestCase):
 
     def test_unknown_when_no_rule_matches(self):
         self.assertEqual(classify("窗外好像起风了"), ["unknown"])
+
+    def test_companion_strategy_decision_covers_intents_and_combinations(self):
+        cases = [
+            ("窗外好像起风了", "S01"),
+            ("说不上来，好像哪里不太对", "S01"),
+            ("读到这里有点难过", "S02"),
+            ("我一方面替他开心，一方面又觉得心酸", "S02"),
+            ("我不认同他的观点", "S03"),
+            ("我不知道怎么形容", "S04"),
+            ("不是这个意思，我只是觉得他勇敢", "S01"),
+            ("我不想被分析，就随口说说", "S01"),
+            ("我一直记得第一次看这本书", "S02"),
+            ("这段在说什么", "S01"),
+            ("知乎上大家怎么看", "S06"),
+            ("帮我记一下：我想把这句话留下", "S07"),
+            ("我先去忙了", "S08"),
+        ]
+        for message, strategy in cases:
+            with self.subTest(message=message):
+                intents = classify(message)
+                plan = plan_notes(message)
+                decision = decide(message, intents, {"reply_length": "简短", "follow_up_frequency": "较多"}, [], plan)
+                if strategy == "S05":
+                    self.assertIn("S05", decision["strategy"])
+                else:
+                    self.assertIn(strategy, decision["strategy"])
+        # Multi-intent is intentional: emotional support and record action coexist.
+        self.assertEqual(set(classify("我很感动，帮我记一下：这句话让我想起家")), {"分享感受", "记录需求"})
+
+    def test_f_companion_quality_corpus_has_strategy_and_review_examples(self):
+        corpus_path = Path(__file__).resolve().parents[1] / "companion_corpus.json"
+        corpus = json.loads(corpus_path.read_text(encoding="utf-8"))
+        self.assertEqual(len(corpus), 10)
+        for case in corpus:
+            with self.subTest(case=case["id"]):
+                self.assertTrue(case["bad_response"])
+                self.assertTrue(case["target_response"])
+                self.assertTrue(case["strategy"])
+                plan = plan_notes(case["input"])
+                memories = [{"source": "note", "note_text": "授权随记"}] if "S05" in case["strategy"] else []
+                decision = decide(case["input"], classify(case["input"]), {"reply_length": "简短", "follow_up_frequency": "较少"}, memories, plan)
+                for strategy in case["strategy"]:
+                    self.assertIn(strategy, decision["strategy"])
+
+    def test_end_and_no_analysis_suppress_followups(self):
+        preferences = {"reply_length": "简短", "follow_up_frequency": "较多"}
+        end = "我先去忙了"
+        decision = decide(end, classify(end), preferences, [], plan_notes(end))
+        self.assertIn("S08", decision["strategy"])
+        self.assertFalse(decision["ask_follow_up"])
+        no_analysis = "随口说说，不用分析"
+        decision = decide(no_analysis, classify(no_analysis), preferences, [], plan_notes(no_analysis))
+        self.assertFalse(decision["ask_follow_up"])
 
     def test_pointer_uses_previous_sentence_and_negation_saves_nothing(self):
         previous = [
@@ -74,8 +128,19 @@ class RecordingRulesTest(unittest.TestCase):
         self.assertEqual(about["items"][0]["text"], "第一句是灯。")
         self.assertEqual(plan_notes("不要帮我记。", previous)["action"], "none")
         vague = plan_notes("帮我记一下。", previous)
-        self.assertNotEqual(vague["action"], "save")
-        self.assertFalse(any(item["text"].startswith("帮我记") for item in vague["items"]))
+        self.assertEqual(vague["action"], "save")
+        self.assertEqual(vague["items"][0]["text"], previous[-1]["content"])
+
+    def test_short_record_commands_save_recent_user_words_or_selection(self):
+        previous = [{"id": "u1", "role": "user", "content": "睡得越多，死得越快。"}]
+        for command in ("帮我记下来", "记一下", "帮我把这句话记下来", "请帮我把刚才说的那句话记下来"):
+            with self.subTest(command=command):
+                plan = plan_notes(command, previous)
+                self.assertEqual(plan["action"], "save")
+                self.assertEqual(plan["items"][0]["text"], previous[0]["content"])
+        selected = plan_notes("帮我记下来", [], "被选中的文章原句。")
+        self.assertEqual(selected["items"][0]["text"], "被选中的文章原句。")
+        self.assertEqual(plan_notes("帮我记下来")["action"], "confirm")
 
     def test_real_feelings_stay_in_journal_material(self):
         spoken, excluded = user_material({"transcript": [

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我们终究还是离开了 Stack Overflow - 知乎</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231772f6'/%3E%3Ctext x='16' y='23' font-size='19' font-family='PingFang SC,Microsoft YaHei,sans-serif' fill='%23fff' text-anchor='middle'%3E%E7%9F%A5%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#191b1f; --ink2:#373a40; --ink3:#535861; --ink4:#9196a1;
+  --line:#ebecED; --line2:#e8e9ed; --surface:#f8f8fa;
+  --blue:#1772f6; --blue-weak:rgba(23,114,246,.08);
+  --font:-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Microsoft YaHei","Source Han Sans SC","Noto Sans CJK SC","WenQuanYi Micro Hei","MiSans L3","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:#fff;color:var(--ink);font-family:var(--font);font-size:15px;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;font-size:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+img{display:block}
+p,h1,h2,h3{margin:0}
+
+/* ===== 顶部导航 ===== */
+.topbar{
+  position:sticky;top:0;z-index:60;height:58px;background:#fff;
+  display:flex;align-items:center;padding:0 40px;
+}
+.brand{display:flex;align-items:center;height:58px;flex:none}
+.brand svg{display:block}
+.nav{display:flex;align-items:center;margin-left:34px;gap:32px;flex:none}
+.nav a{font-size:16px;color:var(--ink2);line-height:58px;transition:color .15s}
+.nav a:hover{color:var(--ink)}
+.search{
+  margin-left:48px;width:490px;height:34px;border:1.5px solid #d2e2fb;border-radius:32px;
+  display:flex;align-items:center;padding:0 14px 0 16px;background:#fff;transition:border-color .15s;
+}
+.search:focus-within{border-color:rgba(23,114,246,.8)}
+.search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:14px;color:var(--ink2);line-height:20px}
+.search input::placeholder{color:var(--ink4)}
+.search .search-ico{color:var(--ink4);flex:none}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:22px;flex:none}
+.tool{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink3);position:relative;font-size:13px;line-height:16px}
+.tool:hover{color:var(--ink)}
+.tool .dot-num{
+  position:absolute;top:-6px;right:-12px;min-width:16px;height:16px;padding:0 4px;
+  border-radius:8px;background:#f1403c;color:#fff;font-size:11px;line-height:16px;text-align:center;
+  font-weight:400;
+}
+.me{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none}
+.me img{width:100%;height:100%;object-fit:cover}
+
+
+/* ===== 文章详情页（尺寸取自 zhihu.com 实测） ===== */
+.art-wrap{display:flex;align-items:flex-start;padding:0 40px 40px 138px;width:100%;max-width:1640px;box-sizing:border-box}
+.post-main{width:704px;flex:none;min-width:0;padding-top:36px;padding-bottom:90px}
+
+.post-title{font-size:24px;font-weight:600;line-height:1.22;color:var(--ink);margin:0 0 20px;letter-spacing:.2px}
+.post-author{display:flex;align-items:center;gap:14px;height:41px}
+.post-author .ava{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none}
+.post-author .info{min-width:0;flex:1}
+.post-author .name{font-size:15px;font-weight:600;line-height:17px;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.post-author .name .badge{font-size:11px;font-weight:400;color:#8491a5;background:#f4f6f8;border-radius:3px;padding:1px 5px;white-space:nowrap}
+.post-author .desc{font-size:12px;line-height:16px;color:var(--ink4);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.follow-btn{flex:none;width:96px;height:34px;border-radius:3px;background:var(--blue);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;gap:2px;transition:background .15s}
+.follow-btn:hover{background:#1668e0}
+.follow-btn.is-on{background:rgba(23,114,246,.08);color:var(--blue)}
+
+.post-collect{margin:16px 0 8px;height:40px;display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink4)}
+.post-collect a{color:var(--ink2)}
+.post-collect a:hover{color:var(--blue)}
+.post-votes{height:43px;display:flex;align-items:center;font-size:15px;color:var(--ink4)}
+
+.post-body{font-size:16px;line-height:1.6;color:var(--ink);margin-top:16px}
+.post-body p{margin:0 0 1.4em}
+.post-body h2{font-size:20px;font-weight:600;line-height:1.5;margin:30px 0 12px}
+.post-body figure{margin:1.4em 0}
+.post-body img{width:100%;display:block}
+.post-body figcaption{font-size:13px;line-height:20px;color:var(--ink4);text-align:center;margin-top:6px}
+.post-body blockquote{margin:0 0 1.4em;padding:2px 0 2px 14px;border-left:3px solid #e6e8ec;color:var(--ink3)}
+.post-body ul,.post-body ol{margin:0 0 1.4em;padding-left:24px}
+.post-body li{margin-bottom:6px}
+.post-body strong{font-weight:600}
+
+.post-actions{
+  position:fixed;left:118px;bottom:0;z-index:70;width:744px;height:54px;
+  padding:10px 16px;background:#fff;box-shadow:0 -2px 10px rgba(0,0,0,.05);
+  display:flex;align-items:center;gap:6px;
+}
+.vote-btn{height:34px;padding:0 10px;border-radius:3px;background:rgba(23,114,246,.1);color:var(--blue);font-size:14px;display:flex;align-items:center;gap:4px;transition:background .15s;white-space:nowrap;flex:none}
+.vote-btn:hover{background:rgba(23,114,246,.16)}
+.vote-btn.is-on{background:var(--blue);color:#fff}
+.icon-btn{height:34px;min-width:34px;padding:0 8px;border-radius:3px;color:var(--ink3);font-size:14px;display:flex;align-items:center;gap:5px;transition:background .15s;white-space:nowrap;flex:none}
+.icon-btn:hover{background:#f6f7f9}
+.icon-btn.is-on{color:var(--blue)}
+.act-sp{flex:1}
+
+.comments{margin-top:34px;border-top:1px solid var(--line);padding-top:18px}
+.comments-hd{display:flex;align-items:center;height:30px;margin-bottom:6px}
+.comments-hd .tip{font-size:14px;color:var(--ink4)}
+.comments-hd .cnt{font-size:15px;font-weight:500;color:var(--ink);margin-left:auto}
+.comments-hd .tabs{display:flex;gap:16px;font-size:13px;color:var(--ink4);margin-left:16px}
+.comments-hd .tabs .on{color:var(--ink)}
+.comment{display:flex;gap:12px;padding:16px 0;border-top:1px solid #f6f7f8}
+.comment .ava{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none}
+.comment .c-body{flex:1;min-width:0}
+.comment .c-name{font-size:14px;font-weight:500;color:var(--ink2)}
+.comment .c-text{font-size:15px;line-height:1.65;color:var(--ink);margin-top:5px}
+.comment .c-meta{font-size:13px;color:var(--ink4);margin-top:8px;display:flex;align-items:center;gap:16px}
+.comment .c-meta span[data-demo]:hover{color:var(--blue)}
+.comment-more{margin-top:14px;font-size:14px;color:var(--ink4)}
+
+.post-side{width:296px;flex:none;margin-left:52px;padding-top:20px}
+.side-card{background:#fff;border:1px solid #f2f3f5;border-radius:2px;margin-bottom:20px}
+.side-card .hd{height:50px;display:flex;align-items:center;padding:0 20px;font-size:16px;color:var(--ink)}
+.side-body{padding:0 20px 16px}
+.side-author{display:flex;align-items:center;gap:12px;padding:14px 0 16px}
+.side-author img{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none}
+.side-author .n{font-size:17px;font-weight:600;color:var(--ink)}
+.side-author .s{font-size:13px;line-height:18px;color:var(--ink4);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.side-stats{display:flex;padding:14px 0;border-top:1px solid #f4f5f7}
+.side-stat{flex:1;text-align:center}
+.side-stat b{display:block;font-size:17px;font-weight:600;color:var(--ink);line-height:22px}
+.side-stat span{font-size:13px;color:var(--ink4);line-height:18px}
+.side-follow{width:100%;height:34px;border-radius:3px;background:var(--blue);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:16px}
+.side-follow.is-on{background:rgba(23,114,246,.08);color:var(--blue)}
+
+.hot-card{background:#fff;border:1px solid #f2f3f5;border-radius:4px;padding:16px 20px 8px}
+.hot-hd{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:500;color:var(--ink)}
+.hot-hd button{font-size:12px;color:var(--ink4);display:flex;align-items:center;gap:2px}
+.hot-hd button:hover{color:var(--blue)}
+.hot-item{display:flex;align-items:flex-start;gap:8px;margin-top:12px;font-size:14px;line-height:21px;color:var(--ink2)}
+.hot-item .dot{width:3px;height:3px;border-radius:50%;background:#c9ccd1;flex:none;margin-top:9px}
+.hot-item .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hot-item:hover .t{color:var(--blue)}
+.hot-item .c{font-size:12px;color:var(--ink4);flex:none;line-height:21px}
+.hot-item .tag{font-size:11px;line-height:15px;padding:0 3px;border-radius:2px;flex:none;margin-top:3px;font-weight:500}
+.tag-hot{color:#f1403c;background:rgba(241,64,60,.1)}
+.tag-new{color:#ff7a1a;background:rgba(255,122,26,.1)}
+
+.side-ad{display:block;width:296px;border-radius:4px;overflow:hidden}
+.side-ad img{width:100%;display:block}
+.side-foot{font-size:12px;line-height:20px;color:var(--ink4);padding:16px 0 0}
+
+.site-foot{max-width:1640px;padding:0 40px 40px 138px;font-size:12px;line-height:20px;color:var(--ink4)}
+.site-foot a:hover{color:var(--blue)}
+
+.toast{
+  position:fixed;left:50%;bottom:70px;transform:translate(-50%,12px);z-index:200;
+  max-width:70vw;padding:10px 18px;border-radius:6px;background:rgba(25,27,31,.9);color:#fff;
+  font-size:14px;line-height:20px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:1180px){
+  .art-wrap{padding:0 24px 30px 98px}
+  .post-actions{left:78px;width:744px}
+  .site-foot{padding-left:98px}
+}
+@media (max-width:1080px){
+  .art-wrap{padding:0 24px 30px 24px}
+  .post-actions{left:0;width:100%}
+  .site-foot{padding-left:24px}
+}
+@media (max-width:960px){
+  .post-side{display:none}
+  .post-main{width:100%;flex:1 1 auto;max-width:704px;min-width:0}
+}
+@media (max-width:860px){
+  .art-wrap{padding:0 16px 24px}
+  .post-main{padding-top:20px;padding-bottom:80px}
+  .post-title{font-size:22px;line-height:1.35}
+  .post-actions{left:0;right:0;width:100%;padding:8px 12px}
+  .post-body{font-size:16px}
+  .post-body h2{font-size:18px;margin:24px 0 10px}
+  .site-foot{padding:0 16px 32px}
+
+  /* 顶部导航移动端（与专栏广场页保持一致） */
+  .topbar{padding:0 16px}
+  .nav{display:none}
+  .search{margin-left:16px;min-width:0;flex:1 1 0;max-width:none}
+  .top-right{gap:12px;flex:none}
+  .tool span{display:none}
+  .search input{font-size:16px}
+}
+@media (max-width:560px){
+  .search{height:32px;padding:0 8px 0 12px}
+  .search .search-ico{width:16px;height:16px}
+  .post-actions{gap:2px;padding:8px 10px}
+  .vote-btn{font-size:13px;padding:0 8px}
+  .icon-btn{font-size:13px;padding:0 6px;gap:4px}
+}
+@media (max-width:440px){
+  .post-actions .hide-sm{display:none}
+}
+@media (max-width:460px){
+  .topbar{padding:0 12px}
+  .search{margin-left:10px}
+  .top-right{gap:10px}
+  .top-right .tool[data-demo="私信"]{display:none}
+  .brand svg{width:56px;height:26px}
+}
+</style>
+<link rel="stylesheet" href="styles/samepage-panel.css">
+<link rel="stylesheet" href="styles/samepage-guide.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/" title="返回专栏广场">
+    <svg viewBox="0 0 64 30" fill="#1772F6" width="64" height="30" aria-label="知乎">
+      <path d="M29.05 4.582H16.733V25.94h3.018l.403 2.572 4.081-2.572h4.815V4.582zm-5.207 18.69l-2.396 1.509-.235-1.508h-1.724V7.233h6.78v16.04h-2.425zM14.46 14.191H9.982c0-.471.033-.954.039-1.458v-5.5h5.106V5.935a1.352 1.352 0 0 0-.404-.957 1.378 1.378 0 0 0-.968-.396H5.783c.028-.088.056-.177.084-.255.274-.82 1.153-3.326 1.153-3.326a4.262 4.262 0 0 0-2.413.698c-.57.4-.912.682-1.371 1.946-.532 1.453-.997 2.856-1.31 3.693C1.444 8.674.28 11.025.28 11.025a5.85 5.85 0 0 0 2.52-.61c1.119-.593 1.679-1.502 2.054-2.883l.09-.3h2.334v5.5c0 .5-.045.982-.073 1.46h-4.12c-.71 0-1.39.278-1.893.775a2.638 2.638 0 0 0-.783 1.874h6.527a17.717 17.717 0 0 1-.778 3.649 16.796 16.796 0 0 1-3.012 5.273A33.104 33.104 0 0 1 0 28.74s3.13 1.175 5.425-.954c1.388-1.292 2.631-3.814 3.23-5.727a28.09 28.09 0 0 0 1.12-5.229h5.967v-1.37a1.254 1.254 0 0 0-.373-.899 1.279 1.279 0 0 0-.909-.37z"></path>
+      <path d="M11.27 19.675l-2.312 1.491 5.038 7.458a6.905 6.905 0 0 0 .672-2.218 3.15 3.15 0 0 0-.28-2.168l-3.118-4.563zM51.449 15.195V5.842c4.181-.205 7.988-.405 9.438-.483l.851-.05c.387-.399.885-2.395.689-3.021-.073-.25-.213-.666-.638-.555a33.279 33.279 0 0 1-4.277.727c-2.766.321-3.97.404-7.804.682-6.718.487-12.709.72-12.709.72a2.518 2.518 0 0 0 .788 1.834 2.567 2.567 0 0 0 1.883.706c2.278-.095 5.598-.25 8.996-.41v9.203h-12.78c0 .703.281 1.377.783 1.874a2.69 2.69 0 0 0 1.892.777h10.105v7.075c0 .887-.464 1.192-1.231 1.214h-3.92a4.15 4.15 0 0 0 .837 1.544 4.2 4.2 0 0 0 1.403 1.067 6.215 6.215 0 0 0 2.71.277c1.36-.066 2.967-.826 2.967-3.57v-7.607h11.28c.342 0 .67-.135.91-.374.242-.239.378-.563.378-.902v-1.375H51.449z"></path>
+      <path d="M42.614 8.873a2.304 2.304 0 0 0-1.508-.926 2.334 2.334 0 0 0-1.727.405l-.376.272 4.255 5.85 2.24-1.62-2.884-3.98zM57.35 8.68l-3.125 4.097 2.24 1.663 4.517-5.927-.375-.277a2.32 2.32 0 0 0-1.722-.452 2.327 2.327 0 0 0-1.536.896z"></path>
+    </svg>
+  </a>
+  <nav class="nav">
+    <a href="#" data-demo="关注">关注</a>
+    <a href="#" data-demo="推荐">推荐</a>
+    <a href="#" data-demo="热榜">热榜</a>
+  </nav>
+  <label class="search">
+    <input id="searchInput" type="text" placeholder="如何评价今年的国产大模型" aria-label="搜索">
+    <svg class="search-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path>
+    </svg>
+  </label>
+  <div class="top-right">
+    <a class="tool" href="#" data-demo="消息">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path>
+      </svg>
+      <span>消息</span><i class="dot-num">2</i>
+    </a>
+    <a class="tool" href="#" data-demo="私信">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.1 9.1 0 0 1-3.8-.8L3 21l1.9-4.6A8.4 8.4 0 0 1 3.6 11a8.4 8.4 0 0 1 8.4-8.4h.5A8.4 8.4 0 0 1 21 11v.5z"></path>
+      </svg>
+      <span>私信</span><i class="dot-num">10</i>
+    </a>
+    <a class="tool" href="#" data-demo="创作中心">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M19 8v6M22 11h-6"></path>
+      </svg>
+      <span>创作中心</span>
+    </a>
+    <span class="me"><img src="assets/fu-01.jpg" alt="我的头像"></span>
+  </div>
+</header>
+
+<div class="art-wrap">
+  <article class="post-main">
+    <h1 class="post-title">我们终究还是离开了 Stack Overflow</h1>
+
+    <div class="post-author">
+      <img class="ava" src="assets/au-06.jpg" alt="Folina">
+      <div class="info">
+        <div class="name">Folina<span class="badge">专栏作者</span></div>
+        <div class="desc">我的碎碎念</div>
+      </div>
+      <button class="follow-btn" type="button" data-follow>+ 关注</button>
+    </div>
+
+    <div class="post-collect">
+      <span>收录于</span><span>·</span>
+      <a href="#" data-demo="话题「程序员」">程序员</a>
+      <a href="#" data-demo="话题「社区」">社区</a>
+    </div>
+
+    <div class="post-votes">3,540 人赞同了该文章 · 发布于 2025-11-18 11:27</div>
+
+    <div class="post-body">
+        <p>最近看到一份报道，讲的是 Stack Overflow 的流量从高峰一路下滑。社区已经跌破十八年前的起点，而且可能还会继续往下走。</p>
+        <p>这让人想起“什么叫降维打击”下的一个回答：2012 年柯达申请破产，直到最后一刻，它依然是这个星球上最厉害的胶卷厂商。什么都没做错，只是世界换了赛道。</p>
+        <h2>一、它曾经解决的问题：把答案沉淀成资产</h2>
+        <p>Stack Overflow 最伟大的设计不是问答，是“可被搜索的正确答案”。一个问题被问一次，答案被投票筛选一次，然后十年里被几百万次检索。它把一次性的帮助，变成了公共资产。</p>
+        <p>这套机制的副作用也很明显：重复问题会被关掉，提问者会被教育“先搜索”。它守住了答案质量，也把门槛抬得越来越高。</p>
+        <h2>二、三件事同时发生</h2>
+        <ul>
+          <li>AI 把“检索 + 改写”这一步吃掉了。以前你要在五个相似问题里拼出一个答案，现在直接问就行。</li>
+          <li>回答者的激励在衰减。最活跃的那批人，靠的是声望体系，而声望不能当饭吃。</li>
+          <li>新问题变少了。新框架、新工具的官方文档越来越好，论坛式的求助需求被分散到 Discord、GitHub Issues 和各类私域群里。</li>
+        </ul>
+        <h2>三、我们失去的不是网站，是“可被检验的共识”</h2>
+        <p>这是我真正想说的部分。AI 给出的答案通常“足够好”，但它没有投票、没有反驳、没有“这个答案在 2019 年后已过时”的公共修正。</p>
+        <p>Stack Overflow 的价值，从来不在于某一条答案有多聪明，而在于错误会被踩下去、过时会被编辑、争议会留在评论区。它是一种粗糙但有效的共识生产机制。</p>
+        <p>现在这个过程被压缩成了一个模型权重。你不知道它为什么这么答，也不知道有多少人同意。</p>
+        <figure>
+          <img src="assets/thumb-06.jpg" alt="">
+          <figcaption>旧书页上的批注，是上一代人的“评论区”</figcaption>
+        </figure>
+        <h2>四、新的答案在哪里</h2>
+        <p>我不觉得这是悲剧，也不觉得应该怀旧。工具的更替本来就是常态，胶卷厂倒闭之后，照片并没有变少。</p>
+        <p>只是有一件事值得警惕：当获取答案的成本趋近于零，提问的能力就变成了稀缺品。能问出好问题的人，和只能接受答案的人，差距会越来越大。</p>
+        <p>所以我现在养成了一个习惯：AI 给的每个答案，都去找一次原始出处。不是为了求证真伪，是为了保留“检验”这个动作本身。</p>
+    </div>
+
+    <section class="comments">
+      <div class="comments-hd">
+        <span class="tip">理性发言，友善互动</span>
+        <span class="cnt">286 条评论</span>
+        <span class="tabs"><i class="on">默认</i><i>最新</i></span>
+      </div>
+        <div class="comment">
+          <img class="ava" src="assets/fu-03.jpg" alt="">
+          <div class="c-body">
+            <div class="c-name">编译中</div>
+            <div class="c-text">“粗糙但有效的共识生产机制”，这个概括很准。</div>
+            <div class="c-meta"><span>1 小时前</span><span data-demo="点赞评论">428 赞同</span><span data-demo="回复评论">回复</span></div>
+          </div>
+        </div>
+        <div class="comment">
+          <img class="ava" src="assets/fu-04.jpg" alt="">
+          <div class="c-body">
+            <div class="c-name">夜航船</div>
+            <div class="c-text">柯达那个比喻放在这里有点残酷，但确实贴切。</div>
+            <div class="c-meta"><span>4 小时前</span><span data-demo="点赞评论">211 赞同</span><span data-demo="回复评论">回复</span></div>
+          </div>
+        </div>
+        <div class="comment">
+          <img class="ava" src="assets/fu-05.jpg" alt="">
+          <div class="c-body">
+            <div class="c-name">一只咸鱼</div>
+            <div class="c-text">现在搜报错，第一条永远是 AI 生成的博客，复制粘贴同一个错误答案。</div>
+            <div class="c-meta"><span>昨天</span><span data-demo="点赞评论">156 赞同</span><span data-demo="回复评论">回复</span></div>
+          </div>
+        </div>
+      <div class="comment-more" data-demo="展开更多评论">查看全部 286 条评论 ›</div>
+    </section>
+  </article>
+
+  <aside class="post-side">
+    <div class="side-card">
+      <div class="hd">关于作者</div>
+      <div class="side-body">
+        <div class="side-author">
+          <img src="assets/au-06.jpg" alt="">
+          <div style="min-width:0">
+            <div class="n">Folina</div>
+            <div class="s">我的碎碎念</div>
+          </div>
+        </div>
+        <div class="side-stats">
+          <div class="side-stat"><b>982</b><span>回答</span></div>
+          <div class="side-stat"><b>372</b><span>文章</span></div>
+          <div class="side-stat"><b>2,298</b><span>关注者</span></div>
+        </div>
+        <button class="side-follow" type="button" data-follow>+ 关注作者</button>
+      </div>
+    </div>
+
+    <div class="hot-card">
+      <div class="hot-hd"><span>大家都在搜</span><button type="button" id="hotRefresh">换一换</button></div>
+      <div id="hotList">
+          <a class="hot-item" href="#" data-demo="热门搜索「AI 眼镜销量同比翻倍」"><i class="dot"></i><span class="t">AI 眼镜销量同比翻倍</span><span class="c">381 万</span><i class="tag tag-hot">热</i></a>
+          <a class="hot-item" href="#" data-demo="热门搜索「地铁 22 号线正式开通」"><i class="dot"></i><span class="t">地铁 22 号线正式开通</span><span class="c">356 万</span></a>
+          <a class="hot-item" href="#" data-demo="热门搜索「开源模型下载量突破十亿」"><i class="dot"></i><span class="t">开源模型下载量突破十亿</span><span class="c">356 万</span></a>
+          <a class="hot-item" href="#" data-demo="热门搜索「折叠屏出货量创新高」"><i class="dot"></i><span class="t">折叠屏出货量创新高</span><span class="c">324 万</span><i class="tag tag-new">新</i></a>
+          <a class="hot-item" href="#" data-demo="热门搜索「咖啡豆价格连涨三个月」"><i class="dot"></i><span class="t">咖啡豆价格连涨三个月</span><span class="c">320 万</span></a>
+          <a class="hot-item" href="#" data-demo="热门搜索「高校新增人工智能专业名单公布」"><i class="dot"></i><span class="t">高校新增人工智能专业名单公布</span><span class="c">314 万</span></a>
+          <a class="hot-item" href="#" data-demo="热门搜索「冬季流感进入高发期」"><i class="dot"></i><span class="t">冬季流感进入高发期</span><span class="c">308 万</span><i class="tag tag-hot">热</i></a>
+          <a class="hot-item" href="#" data-demo="热门搜索「国产大模型集体涨价」"><i class="dot"></i><span class="t">国产大模型集体涨价</span><span class="c">302 万</span></a>
+          <a class="hot-item" href="#" data-demo="热门搜索「城市马拉松报名人数创新高」"><i class="dot"></i><span class="t">城市马拉松报名人数创新高</span><span class="c">301 万</span></a>
+          <a class="hot-item" href="#" data-demo="热门搜索「新能源车冬季续航实测」"><i class="dot"></i><span class="t">新能源车冬季续航实测</span><span class="c">296 万</span></a>
+      </div>
+    </div>
+
+    <a class="side-ad" href="#" data-demo="广告">
+      <img src="assets/banner-ad.webp" alt="">
+    </a>
+
+    <div class="side-foot">
+      京 ICP 证 110745 号 · 京 ICP 备 13052560 号 · 京公网安备 11010802020088 号<br>
+      © 2026 知乎 · 前端复刻演示
+    </div>
+  </aside>
+</div>
+
+<div class="post-actions">
+  <button class="vote-btn" type="button" data-vote><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5l7 8H5z"/></svg> 赞同 3,540</button>
+  <button class="icon-btn" type="button" data-demo="反对"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 19l-7-8h14z"/></svg></button>
+  <button class="icon-btn" type="button" data-demo="查看评论"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.1 9.1 0 0 1-3.8-.8L3 21l1.9-4.6A8.4 8.4 0 0 1 3.6 11a8.4 8.4 0 0 1 8.4-8.4h.5A8.4 8.4 0 0 1 21 11v.5z"/></svg> 286 条评论</button>
+  <button class="icon-btn" type="button" data-demo="收藏"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9L3.5 9.8l5.9-.8z"/></svg> 收藏</button>
+  <button class="icon-btn hide-sm" type="button" data-demo="分享"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 7l4-3 4 3"/><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg> 分享</button>
+</div>
+
+<footer class="site-foot">
+  <a href="知乎专栏广场.html">专栏广场</a> · 展示页内容均为示例，未经许可不得转载
+</footer>
+
+<div class="toast" id="toast"></div>
+<script>
+var t = document.getElementById('toast'), tm;
+function toast(m){ t.textContent = m; t.classList.add('show'); clearTimeout(tm); tm = setTimeout(function(){ t.classList.remove('show'); }, 1800); }
+
+var si = document.getElementById('searchInput');
+if(si){
+  var fitPh = function(){ si.placeholder = (window.innerWidth <= 640) ? '搜索专栏内容' : '如何评价今年的国产大模型'; };
+  fitPh();
+  window.addEventListener('resize', fitPh);
+  si.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' && si.value.trim()) toast('演示页面：搜索「' + si.value.trim() + '」未接入');
+  });
+}
+
+document.addEventListener('click', function(e){
+  var demo = e.target.closest('[data-demo]');
+  if(demo){ e.preventDefault(); toast(demo.getAttribute('data-demo') + '：演示页面，未接入'); return; }
+
+  var f = e.target.closest('[data-follow]');
+  if(f){
+    var on = f.classList.toggle('is-on');
+    var txt = f.classList.contains('side-follow') ? (on ? '已关注作者' : '+ 关注作者') : (on ? '已关注' : '+ 关注');
+    f.textContent = txt;
+    toast(on ? '已关注' : '已取消关注');
+    return;
+  }
+
+  var v = e.target.closest('[data-vote]');
+  if(v){
+    var voted = v.classList.toggle('is-on');
+    toast(voted ? '已赞同' : '已取消赞同');
+  }
+});
+
+var hr = document.getElementById('hotRefresh');
+if(hr) hr.addEventListener('click', function(){
+  var list = document.getElementById('hotList'), items = Array.prototype.slice.call(list.children);
+  items.sort(function(){ return Math.random() - 0.5; });
+  items.forEach(function(n){ list.appendChild(n); });
+  toast('已换一批');
+});
+</script>
+<script src="services/samepage-panel.js"></script>
+<script src="services/samepage-guide.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+.sp-tour-launcher{position:fixed;left:20px;bottom:22px;z-index:1490;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 15px 0 12px;border:1px solid rgba(23,114,246,.2);border-radius:999px;background:linear-gradient(135deg,#fff,#f2f7ff);color:#175fc4;box-shadow:0 8px 24px rgba(21,72,133,.16),0 2px 6px rgba(21,72,133,.1);font:600 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.sp-tour-launcher svg{width:18px;height:18px;fill:currentColor;flex:none}
+.sp-tour-launcher:hover{transform:translateY(-2px);border-color:rgba(23,114,246,.42);box-shadow:0 11px 28px rgba(21,72,133,.22),0 3px 8px rgba(21,72,133,.12)}
+.sp-tour-launcher:active{transform:translateY(1px)}
+.sp-tour-launcher:focus-visible{outline:3px solid rgba(23,114,246,.3);outline-offset:3px}
+.sp-tour-launcher[hidden]{display:none}
+.sp-tour-card{position:fixed;z-index:9000;width:min(350px,calc(100vw - 24px));padding:16px 17px 13px;border:1px solid rgba(255,255,255,.14);border-radius:15px;background:linear-gradient(145deg,#17283d,#203c5d);color:#fff;box-shadow:0 16px 44px rgba(8,24,44,.3),0 3px 10px rgba(8,24,44,.16);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.5;animation:sp-tour-arrive .32s cubic-bezier(.2,1.2,.4,1) both;pointer-events:none}
+.sp-tour-card.sp-tour-panel-safe{width:min(330px,calc(100vw - 24px));padding:10px 12px 9px;border-radius:12px;box-shadow:0 8px 24px rgba(8,24,44,.24);line-height:1.35}
+.sp-tour-card.sp-tour-panel-safe .sp-tour-progress{margin-bottom:2px;font-size:10px}
+.sp-tour-card.sp-tour-panel-safe .sp-tour-title{font-size:13px}
+.sp-tour-card.sp-tour-panel-safe .sp-tour-copy{margin:3px 0 7px;font-size:11px;line-height:1.4}
+.sp-tour-card.sp-tour-panel-safe .sp-tour-actions button{min-height:28px;padding:0 8px;font-size:11px}
+.sp-tour-progress{display:block;margin-bottom:5px;color:#9fc9ff;font-size:11px;font-weight:650;letter-spacing:.04em}
+.sp-tour-title{display:block;font-size:15px;font-weight:700;letter-spacing:.01em}
+.sp-tour-copy{margin:5px 0 13px;color:rgba(255,255,255,.84);font-size:13px;line-height:1.65}
+.sp-tour-actions{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sp-tour-actions button{min-height:34px;padding:0 10px;border:1px solid rgba(255,255,255,.18);border-radius:8px;color:#dceaff;font:inherit;font-size:12px;transition:background .16s ease,transform .16s ease,border-color .16s ease;pointer-events:auto}
+.sp-tour-actions button:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.36);background:rgba(255,255,255,.1)}
+.sp-tour-actions button:active{transform:translateY(1px)}
+.sp-tour-end{margin-left:auto;background:rgba(255,255,255,.08)}
+.sp-tour-centered{position:fixed}
+.sp-tour-target{outline:3px solid rgba(43,131,255,.9)!important;outline-offset:4px!important;box-shadow:0 0 0 9999px rgba(13,31,54,.11),0 0 0 8px rgba(43,131,255,.13)!important;border-radius:5px!important}
+.sp-mobile-launcher.sp-tour-target,#samepage-panel.sp-tour-target{z-index:7200!important}
+.samepage-shelf-banner{padding:8px 18px;background:#fff7e8;color:#6a4b16;font-size:13px;line-height:1.5;border-bottom:1px solid #f0e0c0}.samepage-shelf-banner a{color:#0d54bd;margin-left:8px}
+.sp-tour-cursor{position:fixed;z-index:9001;width:28px;height:36px;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35));animation:sp-tour-point 1.2s ease-in-out infinite}
+.sp-tour-cursor svg{display:block;width:100%;height:100%}
+@keyframes sp-tour-arrive{from{opacity:0;transform:translateY(7px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes sp-tour-point{0%,100%{transform:translate(0,0)}50%{transform:translate(3px,5px)}}
+@media(max-width:860px){body:has(.post-title) .sp-tour-launcher{bottom:88px}}
+@media(max-width:560px){.sp-tour-card{padding:14px 14px 12px}.sp-tour-copy{font-size:12px}.sp-tour-launcher{left:12px;bottom:18px;min-height:42px;padding-inline:12px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.sp-tour-card,.sp-tour-cursor,.sp-tour-launcher{animation:none!important;transition:none!important;scroll-behavior:auto!important}.sp-tour-launcher:hover,.sp-tour-launcher:active{transform:none}}

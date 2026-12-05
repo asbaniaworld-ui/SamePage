@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "SamePage 书友",
+  "version": "0.1.0",
+  "description": "在知乎问题页和专栏页悬浮阅读书友，把当前页面和划线记到本机 SamePage。",
+  "permissions": ["cookies", "storage"],
+  "host_permissions": [
+    "https://www.zhihu.com/*",
+    "https://zhuanlan.zhihu.com/*",
+    "http://127.0.0.1:4181/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.zhihu.com/question/*",
+        "https://zhuanlan.zhihu.com/p/*"
+      ],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "SamePage 书友"
+  }
+}

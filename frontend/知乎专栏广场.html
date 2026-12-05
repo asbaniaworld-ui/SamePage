@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>专栏广场 - 知乎</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231772f6'/%3E%3Ctext x='16' y='23' font-size='19' font-family='PingFang SC,Microsoft YaHei,sans-serif' fill='%23fff' text-anchor='middle'%3E%E7%9F%A5%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#191b1f; --ink2:#373a40; --ink3:#535861; --ink4:#9196a1;
+  --line:#ebecED; --line2:#e8e9ed; --surface:#f8f8fa;
+  --blue:#1772f6; --blue-weak:rgba(23,114,246,.08);
+  --font:-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Microsoft YaHei","Source Han Sans SC","Noto Sans CJK SC","WenQuanYi Micro Hei","MiSans L3","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:#fff;color:var(--ink);font-family:var(--font);font-size:15px;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;font-size:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+img{display:block}
+p,h1,h2,h3{margin:0}
+
+/* ===== 顶部导航 ===== */
+.topbar{
+  position:sticky;top:0;z-index:60;height:58px;background:#fff;
+  display:flex;align-items:center;padding:0 40px;
+}
+.brand{display:flex;align-items:center;height:58px;flex:none}
+.brand svg{display:block}
+.nav{display:flex;align-items:center;margin-left:34px;gap:32px;flex:none}
+.nav a{font-size:16px;color:var(--ink2);line-height:58px;transition:color .15s}
+.nav a:hover{color:var(--ink)}
+.search{
+  margin-left:48px;width:490px;height:34px;border:1.5px solid #d2e2fb;border-radius:32px;
+  display:flex;align-items:center;padding:0 14px 0 16px;background:#fff;transition:border-color .15s;
+}
+.search:focus-within{border-color:rgba(23,114,246,.8)}
+.search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:14px;color:var(--ink2);line-height:20px}
+.search input::placeholder{color:var(--ink4)}
+.search .search-ico{color:var(--ink4);flex:none}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:22px;flex:none}
+.tool{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink3);position:relative;font-size:13px;line-height:16px}
+.tool:hover{color:var(--ink)}
+.tool .dot-num{
+  position:absolute;top:-6px;right:-12px;min-width:16px;height:16px;padding:0 4px;
+  border-radius:8px;background:#f1403c;color:#fff;font-size:11px;line-height:16px;text-align:center;
+  font-weight:400;
+}
+.me{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none}
+.me img{width:100%;height:100%;object-fit:cover}
+
+/* ===== 主框架 ===== */
+.shell{display:flex;align-items:flex-start;padding-left:40px}
+
+/* 左侧图标栏 */
+.rail{width:58px;flex:none;position:sticky;top:58px;padding-top:10px;z-index:30}
+.rail-card{
+  width:58px;background:#fff;border:1px solid #f2f3f5;border-radius:8px;
+  box-shadow:0 2px 10px rgba(0,0,0,.04);
+  padding:12px 0 14px;display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.rail-item{width:34px;height:34px;border-radius:18px;display:flex;align-items:center;justify-content:center;color:var(--ink2)}
+.rail-item svg{width:18px;height:18px}
+.rail-item:hover{background:rgba(235,236,237,.5)}
+.rail-item.active{background:rgba(235,236,237,.6);color:var(--ink)}
+.rail-sep{width:20px;height:1px;background:#f0f1f3;margin:1px 0}
+.rail-add{width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center}
+.rail-add:hover{background:#0f66e0}
+.rail-add svg{width:16px;height:16px}
+
+/* 内容列 */
+.content{flex:1;min-width:0;padding:10px 24px 0 40px;display:flex;gap:52px;align-items:flex-start}
+.col-main{width:704px;flex:none;min-width:0}
+.col-side{width:296px;flex:none}
+
+/* ===== 热门专栏榜 ===== */
+.sec-head{display:flex;align-items:baseline;gap:12px;margin:12px 0 22px}
+.sec-head h2{font-size:20px;font-weight:600;line-height:28px;color:var(--ink)}
+.sec-sub{font-size:16px;color:var(--ink4)}
+
+.rank-grid{display:grid;grid-template-columns:repeat(2,342px);gap:20px;max-height:174px;overflow:hidden}
+.rank-grid.expanded{max-height:none}
+
+.rank-card{position:relative;height:77px;background:var(--surface);border-radius:8px;overflow:hidden;display:flex;padding:16px 0 16px 20px}
+.rank-link{display:flex;align-items:center;gap:12px;flex:1;min-width:0;padding-right:26px}
+.rank-ava{width:45px;height:45px;border-radius:6px;object-fit:cover;flex:none}
+.rank-body{min-width:0;flex:1}
+.rank-title{
+  font-size:17px;font-weight:600;line-height:23px;color:var(--ink);margin-bottom:4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.rank-card:hover .rank-title{color:var(--blue)}
+.rank-meta{display:flex;align-items:center;gap:6px;font-size:12px;line-height:16px;color:var(--ink3);min-width:0;white-space:nowrap}
+.rank-meta > *:not(.topic){flex:none}
+.rank-meta .sm-ava{width:16px;height:16px;border-radius:50%;object-fit:cover;flex:none}
+.rank-meta .v-sep{width:1px;height:8px;background:var(--line2);flex:none}
+.rank-meta .topic-ico{width:14px;height:14px;flex:none}
+.rank-meta .topic{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+.ribbon{
+  position:absolute;top:0;right:0;width:20px;height:24px;color:#fff;font-size:12px;
+  line-height:22px;text-align:center;border-top-right-radius:8px;background:var(--rc,#b7c0cd);
+}
+.ribbon::after{
+  content:'';position:absolute;left:0;bottom:-4px;width:0;height:0;
+  border-top:4px solid var(--rc,#b7c0cd);border-right:4px solid transparent;
+}
+.r1{--rc:#f04a4a} .r2{--rc:#ff8f1f} .r3{--rc:#e3b68a} .r4{--rc:#b7c0cd}
+
+.more-wrap{
+  display:flex;justify-content:center;
+  margin:27px 0 0;
+}
+.more-btn{
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  width:100px;height:32px;margin:0;border:1px solid var(--line2);border-radius:16px;
+  font-size:15px;color:var(--ink3);transition:background .15s;
+}
+.more-btn:hover{background:#fafbfc}
+.more-btn svg{transition:transform .2s}
+.more-btn.is-open svg{transform:rotate(180deg)}
+
+/* ===== 推荐专栏 ===== */
+.recommend{margin-top:17px;border-top:1px solid var(--line);padding-top:20px}
+.recommend > h2{font-size:20px;font-weight:600;line-height:28px}
+
+.feed-card{margin-bottom:30px}
+.feed-top{display:flex;align-items:flex-start;margin-top:20px}
+.col-link{display:flex;flex:1;min-width:0}
+.col-cover{width:70px;height:70px;border-radius:6px;flex:none;object-fit:cover}
+.col-cover.is-default{background:linear-gradient(150deg,#9078f2 0%,#7a4ff0 100%);display:flex;align-items:center;justify-content:center}
+.col-info{margin-left:12px;min-width:0;flex:1}
+.col-title{font-size:18px;font-weight:500;line-height:24px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+a.col-link:hover .col-title{color:var(--blue)}
+.col-meta{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;line-height:16px;color:var(--ink3);min-width:0}
+.col-meta .sm-ava{width:16px;height:16px;border-radius:50%;object-fit:cover;flex:none}
+.col-meta .topic-ico{width:14px;height:14px;flex:none}
+.col-meta .txt{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.col-stats{display:flex;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:12px;line-height:16px;color:var(--ink4)}
+.col-stats span{white-space:nowrap}
+.col-stats span+span::before{content:'·';margin:0 8px;color:#d8dade}
+.sub-btn{
+  width:70px;height:38px;margin-top:18px;flex:none;border-radius:4px;
+  background:var(--blue-weak);color:var(--blue);font-size:15px;font-weight:500;
+  display:flex;align-items:center;justify-content:center;gap:2px;transition:background .15s;
+}
+.sub-btn:hover{background:rgba(23,114,246,.14)}
+.sub-btn.on{background:#f2f3f5;color:var(--ink4);font-weight:400}
+.col-desc{
+  margin-top:8px;font-size:13px;line-height:32px;color:var(--ink3);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.art{display:block;margin-top:8px}
+.art-title{font-size:18px;font-weight:500;line-height:24px;color:var(--ink2);margin-bottom:6px;padding-left:12px}
+.art:hover .art-title{color:var(--blue)}
+.art-body{display:flex;gap:60px;padding-left:12px}
+.art-text{
+  flex:1;min-width:0;font-size:15px;line-height:26px;color:var(--ink3);margin:0;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;
+}
+.art-thumb{width:190px;height:105px;border-radius:6px;object-fit:cover;flex:none;background:#f2f3f5}
+
+/* ===== 右侧栏 ===== */
+.side-card{border:1px solid #f2f3f5;border-radius:8px;background:#fff;padding:16px;margin-bottom:18px}
+.side-head{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;line-height:20px;color:var(--ink2)}
+.side-head svg{flex:none}
+.lv{font-size:11px;font-weight:400;line-height:16px;color:var(--blue);background:#eef4ff;border-radius:4px;padding:0 4px}
+
+.stats-box{display:flex;background:#f7f8fa;border-radius:4px;padding:12px 0 13px;margin-top:12px}
+.stat{flex:1;text-align:center;min-width:0}
+.stat-label{display:flex;align-items:center;justify-content:center;gap:2px;font-size:12px;line-height:22px;color:#8491a5}
+.stat-num{font-size:20px;font-weight:600;line-height:28px;color:var(--ink2)}
+.side-btns{display:flex;gap:8px;margin-top:12px}
+.side-btns button{flex:1;height:36px;border-radius:4px;background:#eef4ff;color:var(--ink2);font-size:14px;display:flex;align-items:center;justify-content:center;gap:2px}
+.side-btns button:hover{background:#e4edff}
+
+.salt-box{margin-top:12px;border-radius:6px;background:linear-gradient(135deg,#fff9ee 0%,#fdf0da 100%);padding:14px 12px 12px;text-align:center}
+.salt-t{font-size:15px;font-weight:500;color:#7d5320}
+.salt-d{font-size:12px;line-height:18px;color:#b08a5a;margin-top:4px}
+.salt-btn{margin-top:10px;width:100%;height:30px;border-radius:4px;background:#fff;color:#b8781f;font-size:13px;display:flex;align-items:center;justify-content:center;gap:2px}
+.salt-btn:hover{background:#fffdf8}
+
+.side-title-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.side-title{font-size:14px;font-weight:500;line-height:20px;color:var(--ink2)}
+.refresh{display:flex;align-items:center;gap:3px;font-size:12px;color:var(--ink4)}
+.refresh:hover{color:var(--ink3)}
+
+.hot-item{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;line-height:21px;min-width:0}
+.hot-item .dot{width:4px;height:4px;border-radius:50%;background:#ff6a3d;flex:none}
+.hot-item .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.hot-item:hover .t{color:var(--blue)}
+.hot-item .c{font-size:12px;color:var(--ink4);flex:none}
+.hot-item .tag{font-size:10px;line-height:14px;padding:0 2px;border-radius:2px;color:#fff;background:#ff6a3d;flex:none}
+.hot-item .tag.new{background:#1772f6}
+
+.fu-item{display:flex;align-items:center;gap:10px;margin-top:16px;min-width:0}
+.fu-ava{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none}
+.fu-body{min-width:0;flex:1}
+.fu-name{font-size:14px;line-height:20px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fu-desc{font-size:12px;line-height:16px;color:var(--ink4);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fu-btn{flex:none;font-size:13px;color:var(--blue)}
+.fu-btn.followed{color:var(--ink4)}
+.pager{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px;font-size:12px;color:var(--ink4)}
+.pager button{color:var(--ink4);display:flex;align-items:center;height:16px}
+.pager button:disabled{opacity:.35;cursor:default}
+
+.banner{margin-bottom:18px;border-radius:4px;overflow:hidden;display:block}
+.banner img{width:100%;height:auto}
+
+.legal{font-size:12px;line-height:20px;color:var(--ink4);padding:2px 0 40px}
+.legal div{margin-bottom:2px}
+.legal a:hover{color:var(--ink3)}
+
+/* ===== 提示条 ===== */
+.toast{
+  position:fixed;left:50%;bottom:48px;transform:translate(-50%,10px);z-index:999;
+  background:rgba(25,27,31,.9);color:#fff;font-size:14px;line-height:20px;
+  padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ===== 响应式 ===== */
+@media (max-width:1320px){
+  .content{gap:32px;padding-right:20px}
+  .col-main{width:auto;flex:1}
+  .rank-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:1080px){
+  .col-side{width:280px}
+  .search{width:auto;flex:1;max-width:420px}
+}
+@media (max-width:960px){
+  .col-side{display:none}
+  .content{padding-right:24px}
+}
+@media (max-width:860px){
+  .topbar{padding:0 16px}
+  .nav{display:none}
+  .search{margin-left:16px;min-width:0;flex:1 1 0;max-width:none}
+  .top-right{gap:12px;flex:none}
+  .tool span{display:none}
+  .shell{padding-left:0}
+  .rail{display:none}
+  .content{padding:8px 16px 0}
+  .rank-grid{grid-template-columns:minmax(0,1fr);max-height:174px}
+  .rank-grid.expanded{max-height:none}
+  .art-body{gap:16px}
+  .art-thumb{width:120px;height:72px}
+  .search input{font-size:16px}
+}
+@media (max-width:560px){
+  .search{height:32px;padding:0 8px 0 12px}
+  .search .search-ico{width:16px;height:16px}
+  .art-body{flex-direction:column}
+  .art-thumb{width:100%;height:auto;aspect-ratio:16/9}
+  .col-cover{width:52px;height:52px}
+  .col-title{font-size:16px}
+  .feed-top{flex-wrap:wrap}
+  .sub-btn{margin-top:10px}
+  .rank-grid{max-height:174px}
+}
+@media (max-width:460px){
+  .topbar{padding:0 12px}
+  .search{margin-left:10px}
+  .top-right{gap:10px}
+  .top-right .tool[data-demo="私信"]{display:none}
+  .brand svg{width:56px;height:26px}
+}
+</style>
+<link rel="stylesheet" href="styles/samepage-panel.css">
+<link rel="stylesheet" href="styles/samepage-guide.css">
+</head>
+<body>
+<div class="samepage-shelf-banner">这是静态演示书架。关注、热榜、消息和评论不是真实功能。打开文章后，书友和随记记在本机。<a href="/library">我的阅读空间</a></div>
+
+<!-- ===== 顶部导航 ===== -->
+<header class="topbar">
+  <a class="brand" href="#" data-demo="首页">
+    <svg viewBox="0 0 64 30" fill="#1772F6" width="64" height="30" aria-label="知乎">
+      <path d="M29.05 4.582H16.733V25.94h3.018l.403 2.572 4.081-2.572h4.815V4.582zm-5.207 18.69l-2.396 1.509-.235-1.508h-1.724V7.233h6.78v16.04h-2.425zM14.46 14.191H9.982c0-.471.033-.954.039-1.458v-5.5h5.106V5.935a1.352 1.352 0 0 0-.404-.957 1.378 1.378 0 0 0-.968-.396H5.783c.028-.088.056-.177.084-.255.274-.82 1.153-3.326 1.153-3.326a4.262 4.262 0 0 0-2.413.698c-.57.4-.912.682-1.371 1.946-.532 1.453-.997 2.856-1.31 3.693C1.444 8.674.28 11.025.28 11.025a5.85 5.85 0 0 0 2.52-.61c1.119-.593 1.679-1.502 2.054-2.883l.09-.3h2.334v5.5c0 .5-.045.982-.073 1.46h-4.12c-.71 0-1.39.278-1.893.775a2.638 2.638 0 0 0-.783 1.874h6.527a17.717 17.717 0 0 1-.778 3.649 16.796 16.796 0 0 1-3.012 5.273A33.104 33.104 0 0 1 0 28.74s3.13 1.175 5.425-.954c1.388-1.292 2.631-3.814 3.23-5.727a28.09 28.09 0 0 0 1.12-5.229h5.967v-1.37a1.254 1.254 0 0 0-.373-.899 1.279 1.279 0 0 0-.909-.37z"></path>
+      <path d="M11.27 19.675l-2.312 1.491 5.038 7.458a6.905 6.905 0 0 0 .672-2.218 3.15 3.15 0 0 0-.28-2.168l-3.118-4.563zM51.449 15.195V5.842c4.181-.205 7.988-.405 9.438-.483l.851-.05c.387-.399.885-2.395.689-3.021-.073-.25-.213-.666-.638-.555a33.279 33.279 0 0 1-4.277.727c-2.766.321-3.97.404-7.804.682-6.718.487-12.709.72-12.709.72a2.518 2.518 0 0 0 .788 1.834 2.567 2.567 0 0 0 1.883.706c2.278-.095 5.598-.25 8.996-.41v9.203h-12.78c0 .703.281 1.377.783 1.874a2.69 2.69 0 0 0 1.892.777h10.105v7.075c0 .887-.464 1.192-1.231 1.214h-3.92a4.15 4.15 0 0 0 .837 1.544 4.2 4.2 0 0 0 1.403 1.067 6.215 6.215 0 0 0 2.71.277c1.36-.066 2.967-.826 2.967-3.57v-7.607h11.28c.342 0 .67-.135.91-.374.242-.239.378-.563.378-.902v-1.375H51.449z"></path>
+      <path d="M42.614 8.873a2.304 2.304 0 0 0-1.508-.926 2.334 2.334 0 0 0-1.727.405l-.376.272 4.255 5.85 2.24-1.62-2.884-3.98zM57.35 8.68l-3.125 4.097 2.24 1.663 4.517-5.927-.375-.277a2.32 2.32 0 0 0-1.722-.452 2.327 2.327 0 0 0-1.536.896z"></path>
+    </svg>
+  </a>
+  <nav class="nav">
+    <a href="#" data-demo="关注">关注</a>
+    <a href="#" data-demo="推荐">推荐</a>
+    <a href="#" data-demo="热榜">热榜</a>
+  </nav>
+  <label class="search">
+    <input id="searchInput" type="text" placeholder="如何评价今年的国产大模型" aria-label="搜索">
+    <svg class="search-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path>
+    </svg>
+  </label>
+  <div class="top-right">
+    <a class="tool" href="#" data-demo="消息">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path>
+      </svg>
+      <span>消息</span><i class="dot-num">2</i>
+    </a>
+    <a class="tool" href="#" data-demo="私信">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.1 9.1 0 0 1-3.8-.8L3 21l1.9-4.6A8.4 8.4 0 0 1 3.6 11a8.4 8.4 0 0 1 8.4-8.4h.5A8.4 8.4 0 0 1 21 11v.5z"></path>
+      </svg>
+      <span>私信</span><i class="dot-num">10</i>
+    </a>
+    <a class="tool" href="#" data-demo="创作中心">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M19 8v6M22 11h-6"></path>
+      </svg>
+      <span>创作中心</span>
+    </a>
+    <span class="me"><img src="assets/fu-01.jpg" alt="我的头像"></span>
+  </div>
+</header>
+
+<div class="shell">
+
+  <!-- ===== 左侧图标栏 ===== -->
+  <aside class="rail">
+    <div class="rail-card">
+      <a class="rail-item" href="#" data-demo="首页" title="首页">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3.5 10.5 12 3.5l8.5 7v9a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5v-9Z"/><path d="M9.5 21v-6.5h5V21"/></svg>
+      </a>
+      <a class="rail-item" href="#" data-demo="会员" title="会员">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6.5 3.5h11A1.5 1.5 0 0 1 19 5v16l-7-4.2L5 21V5a1.5 1.5 0 0 1 1.5-1.5Z"/></svg>
+      </a>
+      <a class="rail-item" href="#" data-demo="关注" title="关注">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.9 7.9"></path></svg>
+      </a>
+      <div class="rail-sep"></div>
+      <a class="rail-item" href="#" data-demo="视频" title="视频">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 6.5a2 2 0 0 1 3-1.7l8 5.5a2 2 0 0 1 0 3.4l-8 5.5a2 2 0 0 1-3-1.7v-11Z"/><rect x="3" y="6" width="2.6" height="12" rx="1.3"/></svg>
+      </a>
+      <a class="rail-item" href="#" data-demo="圈子" title="圈子">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>
+      </a>
+      <a class="rail-item" href="#" data-demo="盐选" title="盐选">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z"/><path d="M8 7.5h7"/></svg>
+      </a>
+      <a class="rail-item" href="#" data-demo="AI 搜索" title="直答">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M13.5 2 5 13.5h5.5L9.5 22 19 10h-5.7L13.5 2Z"/></svg>
+      </a>
+      <a class="rail-add" href="#" data-demo="创作" title="创作">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </a>
+      <a class="rail-item" href="#" data-demo="帮助与反馈" title="帮助与反馈">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ===== 内容 ===== -->
+  <div class="content">
+    <div class="col-main">
+
+      <!-- 热门专栏榜 -->
+      <section class="hot">
+        <div class="sec-head">
+          <h2>热门专栏榜</h2>
+          <span class="sec-sub">汇聚全站优质榜单</span>
+        </div>
+
+        <div class="rank-grid" id="rankGrid">
+          <div class="rank-card">
+            <a class="rank-link" href="#" data-demo="汪汪吐槽">
+              <img class="rank-ava" src="assets/rank-01.jpg" alt="汪汪吐槽">
+              <div class="rank-body">
+                <p class="rank-title">汪汪吐槽</p>
+                <div class="rank-meta">
+                  <img class="sm-ava" src="assets/rank-au-01.jpg" alt="阿汪"><span>阿汪</span>
+                  <i class="v-sep"></i><img class="topic-ico" src="assets/icon-verify-blue.png" alt=""><span class="topic">法律职业资格证持证人</span>
+                </div>
+              </div>
+            </a>
+            <span class="ribbon r1">1</span>
+          </div>
+
+          <div class="rank-card">
+            <a class="rank-link" href="#" data-demo="AI 跨平台之家">
+              <img class="rank-ava" src="assets/rank-02.jpg" alt="AI 跨平台之家">
+              <div class="rank-body">
+                <p class="rank-title">AI 跨平台之家</p>
+                <div class="rank-meta">
+                  <img class="sm-ava" src="assets/rank-au-02.jpg" alt="恋猫"><span>恋猫</span>
+                  <i class="v-sep"></i><img class="topic-ico" src="assets/icon-verify-blue.png" alt=""><span class="topic">开源项目《GSYVideoPlayer》 作者</span>
+                </div>
+              </div>
+            </a>
+            <span class="ribbon r2">2</span>
+          </div>
+
+          <div class="rank-card">
+            <a class="rank-link" href="#" data-demo="量化藏经阁">
+              <img class="rank-ava" src="assets/rank-03.jpg" alt="量化藏经阁">
+              <div class="rank-body">
+                <p class="rank-title">量化藏经阁</p>
+                <div class="rank-meta">
+                  <img class="sm-ava" src="assets/rank-au-03.jpg" alt="quantkoala"><span>quantkoala</span>
+                  <i class="v-sep"></i><img class="topic-ico" src="assets/icon-topic-brown.png" alt=""><span class="topic">新知答主</span>
+                </div>
+              </div>
+            </a>
+            <span class="ribbon r3">3</span>
+          </div>
+
+          <div class="rank-card">
+            <a class="rank-link" href="#" data-demo="财商、职商和逻辑">
+              <img class="rank-ava" src="assets/rank-04.jpg" alt="财商、职商和逻辑">
+              <div class="rank-body">
+                <p class="rank-title">财商、职商和逻辑</p>
+                <div class="rank-meta">
+                  <img class="sm-ava" src="assets/rank-au-04.jpg" alt="大成老师"><span>大成老师</span>
+                  <i class="v-sep"></i><img class="topic-ico" src="assets/icon-topic-orange.png" alt=""><span class="topic">知势榜职场领域影响力榜上榜答主</span>
+                </div>
+              </div>
+            </a>
+            <span class="ribbon r4">4</span>
+          </div>
+
+          <div class="rank-card">
+            <a class="rank-link" href="#" data-demo="养育、教育和培育">
+              <img class="rank-ava" src="assets/rank-05.jpg" alt="养育、教育和培育">
+              <div class="rank-body">
+                <p class="rank-title">养育、教育和培育</p>
+                <div class="rank-meta">
+                  <img class="sm-ava" src="assets/rank-au-05.jpg" alt="蓝鳍露娅"><span>蓝鳍露娅</span>
+                  <i class="v-sep"></i><img class="topic-ico" src="assets/icon-verify-blue.png" alt=""><span class="topic">公共营养师资格证持证人</span>
+                </div>
+              </div>
+            </a>
+            <span class="ribbon">5</span>
+          </div>
+
+          <div class="rank-card">
+            <a class="rank-link" href="#" data-demo="那些你不知道的育儿秘密">
+              <img class="rank-ava" src="assets/rank-06.jpg" alt="那些你不知道的育儿秘密">
+              <div class="rank-body">
+                <p class="rank-title">那些你不知道的育儿秘密</p>
+                <div class="rank-meta">
+                  <img class="sm-ava" src="assets/rank-au-06.jpg" alt="角落"><span>角落</span>
+                  <i class="v-sep"></i><img class="topic-ico" src="assets/icon-verify-blue.png" alt=""><span class="topic">进出口贸易行业 从业人员</span>
+                </div>
+              </div>
+            </a>
+            <span class="ribbon">6</span>
+          </div>
+
+          <div class="rank-card">
+            <a class="rank-link" href="#" data-demo="纪闻辑校">
+              <img class="rank-ava" src="assets/rank-07.jpg" alt="纪闻辑校">
+              <div class="rank-body">
+                <p class="rank-title">纪闻辑校</p>
+                <div class="rank-meta">
+                  <img class="sm-ava" src="assets/rank-au-07.jpg" alt="鞭临天下"><span>鞭临天下</span>
+                  <i class="v-sep"></i><img class="topic-ico" src="assets/icon-topic-brown.png" alt=""><span class="topic">文学话题下的优秀答主</span>
+                </div>
+              </div>
+            </a>
+            <span class="ribbon">7</span>
+          </div>
+
+          <div class="rank-card">
+            <a class="rank-link" href="#" data-demo="美食大分享">
+              <img class="rank-ava" src="assets/rank-08.jpg" alt="美食大分享">
+              <div class="rank-body">
+                <p class="rank-title">美食大分享</p>
+                <div class="rank-meta">
+                  <img class="sm-ava" src="assets/rank-au-08.jpg" alt="席青墨"><span>席青墨</span>
+                </div>
+              </div>
+            </a>
+            <span class="ribbon">8</span>
+          </div>
+
+          <div class="rank-card">
+            <a class="rank-link" href="#" data-demo="《少康日记》">
+              <img class="rank-ava" src="assets/rank-09.jpg" alt="《少康日记》">
+              <div class="rank-body">
+                <p class="rank-title">《少康日记》</p>
+                <div class="rank-meta">
+                  <img class="sm-ava" src="assets/rank-au-09.jpg" alt="我是少康"><span>我是少康</span>
+                </div>
+              </div>
+            </a>
+            <span class="ribbon">9</span>
+          </div>
+
+          <div class="rank-card">
+            <a class="rank-link" href="#" data-demo="经济与商业解码">
+              <img class="rank-ava" src="assets/rank-10.jpg" alt="经济与商业解码">
+              <div class="rank-body">
+                <p class="rank-title">经济与商业解码</p>
+                <div class="rank-meta">
+                  <img class="sm-ava" src="assets/rank-au-10.jpg" alt="古都闲云"><span>古都闲云</span>
+                  <i class="v-sep"></i><img class="topic-ico" src="assets/icon-topic-brown.png" alt=""><span class="topic">新知答主</span>
+                </div>
+              </div>
+            </a>
+            <span class="ribbon">10</span>
+          </div>
+        </div>
+
+        <div class="more-wrap">
+          <button class="more-btn" id="moreBtn">
+            更多
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- 推荐专栏 -->
+      <section class="recommend">
+        <h2>推荐专栏</h2>
+        <div id="feed">
+
+          <!-- 1 -->
+          <article class="feed-card">
+            <div class="feed-top">
+              <a class="col-link" href="#" data-demo="《少康日记》专栏">
+                <div class="col-cover is-default">
+                  <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.2" fill="#fff"/><path d="M9 9.2h6M9 12.8h6M9 16.4h3.6" stroke="#7c52f0" stroke-width="1.7" stroke-linecap="round"/></svg>
+                </div>
+                <div class="col-info">
+                  <p class="col-title">《少康日记》</p>
+                  <div class="col-meta">
+                    <img class="sm-ava" src="assets/au-01.jpg" alt="我是少康"><span class="txt">我是少康</span>
+                  </div>
+                  <div class="col-stats"><span>123 篇内容</span><span>390 订阅</span><span>5139 赞同</span></div>
+                </div>
+              </a>
+              <button class="sub-btn" type="button">+ 订阅</button>
+            </div>
+            <p class="col-desc">每天一篇深度长文，帮你升级思维与认知。</p>
+            <a class="art" href="article-01.html">
+              <p class="art-title">如何提升身上能量？</p>
+              <div class="art-body">
+                <p class="art-text">一个朋友约我喝茶。他是我认识的人里最自律的一类，五点起床，跑步、读书、复盘，日程表精确到分钟。可那天他坐在对面，整个人像被抽干了的海绵。他说，我做的每件事都是“对”的，都是为了提升自己，为什么反而越来越累，像一块一直在放电的电池？我给他续上一杯茶，问了一个问题……</p>
+                <img class="art-thumb" src="assets/thumb-01.jpg" alt="">
+              </div>
+            </a>
+          </article>
+
+          <!-- 2 -->
+          <article class="feed-card">
+            <div class="feed-top">
+              <a class="col-link" href="#" data-demo="瞎扯 · 如何正确地吐槽">
+                <div class="col-cover is-default">
+                  <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.2" fill="#fff"/><path d="M9 9.2h6M9 12.8h6M9 16.4h3.6" stroke="#7c52f0" stroke-width="1.7" stroke-linecap="round"/></svg>
+                </div>
+                <div class="col-info">
+                  <p class="col-title">瞎扯 · 如何正确地吐槽</p>
+                  <div class="col-meta">
+                    <img class="sm-ava" src="assets/au-02.jpg" alt="知乎日报"><span class="txt">知乎日报</span>
+                    <i class="v-sep"></i><img class="topic-ico" src="assets/icon-verify-blue.png" alt=""><span class="txt">已认证机构号</span>
+                  </div>
+                  <div class="col-stats"><span>1058 篇内容</span><span>6521 订阅</span><span>48.7 万 赞同</span></div>
+                </div>
+              </a>
+              <button class="sub-btn" type="button">+ 订阅</button>
+            </div>
+            <p class="col-desc">一个彩蛋专栏，不定期放送瞎扯合集文章</p>
+            <a class="art" href="article-02.html">
+              <p class="art-title">瞎扯 · 你做过最羞愧的事情是什么？</p>
+              <div class="art-body">
+                <p class="art-text">Q：你做过最羞愧的事情是什么？@某某：把室友的生日蛋糕提前切了，还硬说是猫干的。Q：你见过最神奇的朋友圈是什么？@某某：一条横线，配文“今天想安静”。Q：最坑的题目你见过多少？有人说，是那道让人怀疑自己没上过学的选择题……</p>
+                <img class="art-thumb" src="assets/thumb-02.jpg" alt="">
+              </div>
+            </a>
+          </article>
+
+          <!-- 3 -->
+          <article class="feed-card">
+            <div class="feed-top">
+              <a class="col-link" href="#" data-demo="远东轶事">
+                <img class="col-cover" src="assets/cover-03.jpg" alt="远东轶事">
+                <div class="col-info">
+                  <p class="col-title">远东轶事</p>
+                  <div class="col-meta">
+                    <img class="sm-ava" src="assets/au-03.jpg" alt="田渊栋"><span class="txt">田渊栋</span>
+                    <i class="v-sep"></i><img class="topic-ico" src="assets/icon-topic-brown.png" alt=""><span class="txt">新知答主</span>
+                  </div>
+                  <div class="col-stats"><span>103 篇内容</span><span>2 万 订阅</span><span>9.5 万 赞同</span></div>
+                </div>
+              </a>
+              <button class="sub-btn" type="button">+ 订阅</button>
+            </div>
+            <p class="col-desc">“前进！前进！不择手段地前进！”——托马斯·维德</p>
+            <a class="art" href="article-03.html">
+              <p class="art-title">2025 年年终总结（一）</p>
+              <div class="art-body">
+                <p class="art-text">最近太忙，年终总结只能放到一月之后再写，不过能开始动笔总是好事。年初被临时拉去参与一个大模型的救火项目，作为长期做强化学习的人，我先画了一张 2x2 的回报矩阵，把四种可能都算了一遍：答应还是不答应，项目成还是不成。当时想的事情其实很简单，只是后来回头看，才发现每一个选择都在改写下一年……</p>
+              </div>
+            </a>
+          </article>
+
+          <!-- 4 -->
+          <article class="feed-card">
+            <div class="feed-top">
+              <a class="col-link" href="#" data-demo="量化藏经阁">
+                <div class="col-cover is-default">
+                  <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.2" fill="#fff"/><path d="M9 9.2h6M9 12.8h6M9 16.4h3.6" stroke="#7c52f0" stroke-width="1.7" stroke-linecap="round"/></svg>
+                </div>
+                <div class="col-info">
+                  <p class="col-title">量化藏经阁</p>
+                  <div class="col-meta">
+                    <img class="sm-ava" src="assets/au-04.jpg" alt="quantkoala"><span class="txt">quantkoala</span>
+                    <i class="v-sep"></i><img class="topic-ico" src="assets/icon-topic-brown.png" alt=""><span class="txt">新知答主</span>
+                  </div>
+                  <div class="col-stats"><span>150 篇内容</span><span>1823 订阅</span><span>1.5 万 赞同</span></div>
+                </div>
+              </a>
+              <button class="sub-btn" type="button">+ 订阅</button>
+            </div>
+            <p class="col-desc">分享『量化投资』和『程序化交易』中的“秘笈”...</p>
+            <a class="art" href="article-04.html">
+              <p class="art-title">曾经 10 年 140 倍，核心就 7 个字的策略，为啥能风靡量化圈 3 年？</p>
+              <div class="art-body">
+                <p class="art-text">大概三年多以前，很多量化社区里都流行一类策略，名字听起来相当“民科”，变种和衍生版本一大堆。可真正看过核心思路之后会发现，它背后确实有一套自洽的底层逻辑：逻辑简单、代码量少、思路清晰，对刚入门的人来说性价比很高。从公开资料看……</p>
+                <img class="art-thumb" src="assets/thumb-04.jpg" alt="">
+              </div>
+            </a>
+          </article>
+
+          <!-- 5 -->
+          <article class="feed-card">
+            <div class="feed-top">
+              <a class="col-link" href="#" data-demo="四月谈修行">
+                <img class="col-cover" src="assets/cover-05.jpg" alt="四月谈修行">
+                <div class="col-info">
+                  <p class="col-title">四月谈修行</p>
+                  <div class="col-meta">
+                    <img class="sm-ava" src="assets/au-05.jpg" alt="四月minami"><span class="txt">四月minami</span>
+                  </div>
+                  <div class="col-stats"><span>41 篇内容</span><span>437 订阅</span><span>9048 赞同</span></div>
+                </div>
+              </a>
+              <button class="sub-btn" type="button">+ 订阅</button>
+            </div>
+            <p class="col-desc">专注心灵成长的深度长文专栏，内容多结合西方灵性学和东方儒释道，帮助人获取心灵平静和意识觉醒。</p>
+            <a class="art" href="article-05.html">
+              <p class="art-title">丁元英五台山论道深度解析（全网独家）</p>
+              <div class="art-body">
+                <p class="art-text">这篇文章我写了很久。丁元英是一个什么样的人？在很多读者心里，他是真正的理想主义者：强大，却不追逐强大；谦逊，又不止于谦虚。他既不活在儒家道德仁义的教条里，也不活在神佛基督的教义里，更不活在烟火红尘里。他跟神明、跟普通人都保持着距离……</p>
+              </div>
+            </a>
+          </article>
+
+          <!-- 6 -->
+          <article class="feed-card">
+            <div class="feed-top">
+              <a class="col-link" href="#" data-demo="杂文闲谈">
+                <img class="col-cover" src="assets/cover-06.jpg" alt="杂文闲谈">
+                <div class="col-info">
+                  <p class="col-title">杂文闲谈</p>
+                  <div class="col-meta">
+                    <img class="sm-ava" src="assets/au-06.jpg" alt="Felina"><span class="txt">Felina</span>
+                    <i class="v-sep"></i><img class="topic-ico" src="assets/icon-topic-brown.png" alt=""><span class="txt">新知答主</span>
+                  </div>
+                  <div class="col-stats"><span>269 篇内容</span><span>313 订阅</span><span>3.2 万 赞同</span></div>
+                </div>
+              </a>
+              <button class="sub-btn" type="button">+ 订阅</button>
+            </div>
+            <p class="col-desc">我的碎碎念</p>
+            <a class="art" href="article-06.html">
+              <p class="art-title">我们终究还是离开了 Stack Overflow</p>
+              <div class="art-body">
+                <p class="art-text">最近看到一份报道，讲的是 Stack Overflow。从每月提问量来看，这个社区已经跌破十八年前的起点，而且可能还会继续往下走。这让人想起“什么叫降维打击”下的一个回答：2012 年柯达申请破产，直到最后一刻，它依然是这个星球上最厉害的胶卷厂商。什么都没做错，只是被时代甩下了……</p>
+                <img class="art-thumb" src="assets/thumb-06.jpg" alt="">
+              </div>
+            </a>
+          </article>
+
+          <!-- 7 -->
+          <article class="feed-card">
+            <div class="feed-top">
+              <a class="col-link" href="#" data-demo="欧巴聊AI">
+                <div class="col-cover is-default">
+                  <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.2" fill="#fff"/><path d="M9 9.2h6M9 12.8h6M9 16.4h3.6" stroke="#7c52f0" stroke-width="1.7" stroke-linecap="round"/></svg>
+                </div>
+                <div class="col-info">
+                  <p class="col-title">欧巴聊AI</p>
+                  <div class="col-meta">
+                    <img class="sm-ava" src="assets/au-07.jpg" alt="欧巴聊AI"><span class="txt">欧巴聊AI</span>
+                  </div>
+                  <div class="col-stats"><span>218 篇内容</span><span>594 订阅</span><span>1.4 万 赞同</span></div>
+                </div>
+              </a>
+              <button class="sub-btn" type="button">+ 订阅</button>
+            </div>
+            <p class="col-desc">你远到而来这世间，想必也是因为热爱吧</p>
+            <a class="art" href="article-07.html">
+              <p class="art-title">又是梁文锋，又是 DeepSeek</p>
+              <div class="art-body">
+                <p class="art-text">每次读 DeepSeek 的论文都有一种独特的快感，像是在枯燥的财报里挖黄金。没有废话，全是干货，而且往往是那种反直觉的答案。节前他们又预热了一篇新论文，署名里依然有梁文锋，还顺手开源了核心模块的实现。看完之后只能说一句，真的不服不行……</p>
+              </div>
+            </a>
+          </article>
+
+          <!-- 8 -->
+          <article class="feed-card">
+            <div class="feed-top">
+              <a class="col-link" href="#" data-demo="AIGC探索">
+                <img class="col-cover" src="assets/cover-08.jpg" alt="AIGC探索">
+                <div class="col-info">
+                  <p class="col-title">AIGC探索</p>
+                  <div class="col-meta">
+                    <img class="sm-ava" src="assets/au-08.jpg" alt="苍何"><span class="txt">苍何</span>
+                    <i class="v-sep"></i><img class="topic-ico" src="assets/icon-verify-blue.png" alt=""><span class="txt">支付宝（中国）网络技术有限公司 员工</span>
+                  </div>
+                  <div class="col-stats"><span>250 篇内容</span><span>936 订阅</span><span>1.1 万 赞同</span></div>
+                </div>
+              </a>
+              <button class="sub-btn" type="button">+ 订阅</button>
+            </div>
+            <p class="col-desc">探索前沿的 AIGC 技术，工具和资讯</p>
+            <a class="art" href="article-08.html">
+              <p class="art-title">开源版 Claude Code 火爆全网，已狂飙 51.7k Star</p>
+              <div class="art-body">
+                <p class="art-text">前几天全网都在讨论 Claude Code 的最强开源对手，热度一直居高不下。为了蹭一下热点——哦不，为了给大家分享新的 AI 工具，我决定写这篇文章。Claude Code 不用多介绍，它是 AI 编程 CLI 里最能打的一个，最近几乎是谁写谁火……</p>
+                <img class="art-thumb" src="assets/thumb-08.jpg" alt="">
+              </div>
+            </a>
+          </article>
+
+          <!-- 9 -->
+          <article class="feed-card">
+            <div class="feed-top">
+              <a class="col-link" href="#" data-demo="美剧推荐">
+                <img class="col-cover" src="assets/cover-09.jpg" alt="美剧推荐">
+                <div class="col-info">
+                  <p class="col-title">美剧推荐</p>
+                  <div class="col-meta">
+                    <img class="sm-ava" src="assets/au-09.jpg" alt="来看美剧"><span class="txt">来看美剧</span>
+                  </div>
+                  <div class="col-stats"><span>1782 篇内容</span><span>2.3 万 订阅</span><span>14.6 万 赞同</span></div>
+                </div>
+              </a>
+              <button class="sub-btn" type="button">+ 订阅</button>
+            </div>
+            <p class="col-desc">关注我，从此告别剧荒！</p>
+            <a class="art" href="article-09.html">
+              <p class="art-title">最高 9.4 分！这 5 部高分美剧，值得通宵去看</p>
+              <div class="art-body">
+                <p class="art-text">今天推荐一张“爽剧”剧单给大家。每一部都值得通宵去看，最爽的是不用等更新。《大西洋帝国》是 HBO 史上最重要、也最被低估的神剧之一，说它是黑帮犯罪类美剧的天花板并不夸张，五季豆瓣评分稳定在 9.1 到 9.4 分之间，IMDb 也长期在 8.6 分以上……</p>
+                <img class="art-thumb" src="assets/thumb-07.jpg" alt="">
+              </div>
+            </a>
+          </article>
+
+        </div>
+      </section>
+
+    </div>
+
+    <!-- 右侧栏 -->
+    <aside class="col-side" id="side">
+
+      <!-- 创作中心 -->
+      <div class="side-card">
+        <div class="side-head">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 7.6a5.5 5.5 0 1 1 11 0 5.5 5.5 0 0 1-11 0Z"/><path d="M6.2 14.4c-1.4.9-2.3 2.4-2.6 4.1-.1.8.5 1.5 1.3 1.5h8.2c.7 0 1.3-.6 1.2-1.3-.2-1.6-.9-2.8-2-3.6-1.2-.9-2.8-1.3-4.3-1.1l-1.8.4Z"/></svg>
+          创作中心
+          <a class="lv" href="#" data-demo="成长等级">Lv1</a>
+        </div>
+        <div class="stats-box">
+          <div class="stat">
+            <div class="stat-label">今日阅读（播放）数
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="#b6bec9" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm-1.6-13.5c0-.9.6-1.5 1.6-1.5s1.6.6 1.6 1.4c0 .6-.3 1-.8 1.4l-.5.4c-.2.2-.3.4-.3.7v.4a.75.75 0 0 1-1.5 0v-.5c0-.7.3-1.2.8-1.6l.5-.4c.2-.2.3-.4.3-.6 0-.3-.2-.5-.6-.5s-.6.2-.6.6a.75.75 0 0 1-1.5 0Zm1.6 9a1.05 1.05 0 1 1 0-2.1 1.05 1.05 0 0 1 0 2.1Z"/></svg>
+            </div>
+            <div class="stat-num">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">今日新增赞同数</div>
+            <div class="stat-num">0</div>
+          </div>
+        </div>
+        <div class="side-btns">
+          <button type="button" data-demo="进入创作中心">进入创作中心
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+          <button type="button" data-demo="等你来答">等你来答</button>
+        </div>
+      </div>
+
+      <!-- 盐言作者平台 -->
+      <div class="side-card">
+        <div class="side-head">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c99a5b" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19 6v6c0 4-3 7-7 8.6C8 19 5 16 5 12V6l7-2.8Z"/><path d="M9.2 11.8 11.4 14l3.6-3.8"/></svg>
+          盐言作者平台
+        </div>
+        <div class="salt-box">
+          <p class="salt-t">写好故事，赚高收益！</p>
+          <p class="salt-d">已有 100 万+作者入驻</p>
+          <button class="salt-btn" type="button" data-demo="去投稿">去投稿
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 大家都在搜 -->
+      <div class="side-card">
+        <div class="side-title-row">
+          <p class="side-title">大家都在搜</p>
+          <button class="refresh" id="refreshHot" type="button">换一换
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-13.7-5.6L3 8"/><path d="M3 4v4h4"/><path d="M4 13a8 8 0 0 0 13.7 5.6L21 16"/><path d="M21 20v-4h-4"/></svg>
+          </button>
+        </div>
+        <div id="hotList">
+          <a class="hot-item" href="#" data-demo="热搜：AI 眼镜销量同比翻倍"><i class="dot"></i><span class="t">AI 眼镜销量同比翻倍</span><span class="c">381 万</span><span class="tag">热</span></a>
+          <a class="hot-item" href="#" data-demo="热搜：地铁 22 号线正式开通"><i class="dot"></i><span class="t">地铁 22 号线正式开通</span><span class="c">358 万</span><span class="tag">热</span></a>
+          <a class="hot-item" href="#" data-demo="热搜：开源模型下载量首次破亿"><i class="dot"></i><span class="t">开源模型下载量首次破亿</span><span class="c">356 万</span><span class="tag">热</span></a>
+          <a class="hot-item" href="#" data-demo="热搜：折叠屏出货量创新高"><i class="dot"></i><span class="t">折叠屏出货量创新高</span><span class="c">321 万</span><span class="tag">热</span></a>
+          <a class="hot-item" href="#" data-demo="热搜：咖啡豆价格连涨三个月"><i class="dot"></i><span class="t">咖啡豆价格连涨三个月</span><span class="c">320 万</span></a>
+          <a class="hot-item" href="#" data-demo="热搜：高校新增人工智能专业名单"><i class="dot"></i><span class="t">高校新增人工智能专业名单公布</span><span class="c">314 万</span></a>
+          <a class="hot-item" href="#" data-demo="热搜：冬季流感进入高发期"><i class="dot"></i><span class="t">冬季流感进入高发期</span><span class="c">308 万</span><span class="tag new">新</span></a>
+          <a class="hot-item" href="#" data-demo="热搜：国产大模型集体降价"><i class="dot"></i><span class="t">国产大模型集体降价</span><span class="c">303 万</span></a>
+          <a class="hot-item" href="#" data-demo="热搜：城市马拉松报名人数创新高"><i class="dot"></i><span class="t">城市马拉松报名人数创新高</span><span class="c">301 万</span><span class="tag new">新</span></a>
+          <a class="hot-item" href="#" data-demo="热搜：新能源车冬季续航实测"><i class="dot"></i><span class="t">新能源车冬季续航实测</span><span class="c">296 万</span></a>
+        </div>
+      </div>
+
+      <a class="banner" href="#" data-demo="评论区开麦计划">
+        <img src="assets/banner-1.png" alt="评论区开麦计划 第 20 期">
+      </a>
+
+      <!-- 推荐关注 -->
+      <div class="side-card">
+        <p class="side-title">推荐关注</p>
+        <div id="followList">
+          <div class="fu-item" data-page="1">
+            <img class="fu-ava" src="assets/fu-01.jpg" alt="漫简">
+            <div class="fu-body"><p class="fu-name">漫简</p><p class="fu-desc">关注「知乎日报」的人也关注了 TA</p></div>
+            <button class="fu-btn" type="button">关注</button>
+          </div>
+          <div class="fu-item" data-page="1">
+            <img class="fu-ava" src="assets/fu-02.jpg" alt="五莲花开">
+            <div class="fu-body"><p class="fu-name">五莲花开</p><p class="fu-desc">「旅行」领域答主</p></div>
+            <button class="fu-btn" type="button">关注</button>
+          </div>
+          <div class="fu-item" data-page="1">
+            <img class="fu-ava" src="assets/fu-03.jpg" alt="芯芯">
+            <div class="fu-body"><p class="fu-name">芯芯</p><p class="fu-desc">「体育」领域答主</p></div>
+            <button class="fu-btn" type="button">关注</button>
+          </div>
+          <div class="fu-item" data-page="1">
+            <img class="fu-ava" src="assets/fu-04.jpg" alt="赵泠">
+            <div class="fu-body"><p class="fu-name">赵泠</p><p class="fu-desc">你关注的「知乎日报」也关注了 TA</p></div>
+            <button class="fu-btn" type="button">关注</button>
+          </div>
+
+          <div class="fu-item" data-page="2">
+            <img class="fu-ava" src="assets/fu-05.jpg" alt="美食答主王大厨">
+            <div class="fu-body"><p class="fu-name">美食答主王大厨</p><p class="fu-desc">你关注的「知乎日报」也关注了 TA</p></div>
+            <button class="fu-btn" type="button">关注</button>
+          </div>
+          <div class="fu-item" data-page="2">
+            <img class="fu-ava" src="assets/fu-06.jpg" alt="鞭临天下">
+            <div class="fu-body"><p class="fu-name">鞭临天下</p><p class="fu-desc">关注「知乎日报」的人也关注了 TA</p></div>
+            <button class="fu-btn" type="button">关注</button>
+          </div>
+          <div class="fu-item" data-page="2">
+            <img class="fu-ava" src="assets/fu-07.jpg" alt="等风">
+            <div class="fu-body"><p class="fu-name">等风</p><p class="fu-desc">「自然科学」领域答主</p></div>
+            <button class="fu-btn" type="button">关注</button>
+          </div>
+          <div class="fu-item" data-page="2">
+            <img class="fu-ava" src="assets/fu-08.jpg" alt="柯烟">
+            <div class="fu-body"><p class="fu-name">柯烟</p><p class="fu-desc">关注「知乎日报」的人也关注了 TA</p></div>
+            <button class="fu-btn" type="button">关注</button>
+          </div>
+
+          <div class="fu-item" data-page="3">
+            <img class="fu-ava" src="assets/fu-09.jpg" alt="毕导">
+            <div class="fu-body"><p class="fu-name">毕导</p><p class="fu-desc">你关注的「知乎日报」也关注了 TA</p></div>
+            <button class="fu-btn" type="button">关注</button>
+          </div>
+          <div class="fu-item" data-page="3">
+            <img class="fu-ava" src="assets/fu-10.jpg" alt="李明殊">
+            <div class="fu-body"><p class="fu-name">李明殊</p><p class="fu-desc">你关注的「知乎日报」也关注了 TA</p></div>
+            <button class="fu-btn" type="button">关注</button>
+          </div>
+          <div class="fu-item" data-page="3">
+            <img class="fu-ava" src="assets/fu-11.jpg" alt="Eidosper">
+            <div class="fu-body"><p class="fu-name">Eidosper</p><p class="fu-desc">「科技」领域答主</p></div>
+            <button class="fu-btn" type="button">关注</button>
+          </div>
+          <div class="fu-item" data-page="3">
+            <img class="fu-ava" src="assets/fu-12.jpg" alt="Sigon">
+            <div class="fu-body"><p class="fu-name">Sigon</p><p class="fu-desc">关注「知乎日报」的人也关注了 TA</p></div>
+            <button class="fu-btn" type="button">关注</button>
+          </div>
+        </div>
+        <div class="pager">
+          <button id="prevPage" type="button" aria-label="上一页">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+          </button>
+          <span id="pageNum">1 / 3</span>
+          <button id="nextPage" type="button" aria-label="下一页">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <a class="banner" href="#" data-demo="知乎会员">
+        <img src="assets/banner-ad.webp" alt="知乎会员">
+      </a>
+
+      <div class="legal">
+        <div>京ICP证110745号 · 京ICP备13052560号-1 · 京公网安备 11010802020088 号</div>
+        <div>京网文〔2025〕0422-132 号 · 药品医疗器械网络信息服务备案（京）网药械信息备字（2022）第00334号</div>
+        <div>© 2026 知乎 · 侵权举报 · 网上有害信息举报专区</div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- 通用提示 ---------- */
+var toastEl = document.getElementById('toast');
+var toastTimer = null;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 1600);
+}
+
+/* 所有带 data-demo 的入口给出真实反馈，避免僵尸按钮 */
+document.addEventListener('click', function(e){
+  var el = e.target.closest('[data-demo]');
+  if(!el) return;
+  e.preventDefault();
+  toast('演示页面：' + el.getAttribute('data-demo') + ' 暂未接入跳转');
+});
+
+/* ---------- 收起 / 展开榜单 ---------- */
+var grid = document.getElementById('rankGrid');
+var moreBtn = document.getElementById('moreBtn');
+moreBtn.addEventListener('click', function(){
+  var open = grid.classList.toggle('expanded');
+  moreBtn.classList.toggle('is-open', open);
+  moreBtn.firstChild.nodeValue = open ? '收起' : '更多';
+});
+
+/* ---------- 订阅按钮 ---------- */
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('.sub-btn');
+  if(!btn) return;
+  e.preventDefault();
+  var on = btn.classList.toggle('on');
+  btn.textContent = on ? '已订阅' : '+ 订阅';
+  toast(on ? '已订阅，更新会推送到你的动态' : '已取消订阅');
+});
+
+/* ---------- 搜索 ---------- */
+var si = document.getElementById('searchInput');
+function fitPlaceholder(){
+  si.placeholder = (window.innerWidth <= 640) ? '搜索专栏内容' : '如何评价今年的国产大模型';
+}
+fitPlaceholder();
+window.addEventListener('resize', fitPlaceholder);
+si.addEventListener('keydown', function(e){
+  if(e.key === 'Enter' && si.value.trim()){
+    toast('演示页面：搜索「' + si.value.trim() + '」暂未接入结果页');
+  }
+});
+
+/* ---------- 大家都在搜：换一换 ---------- */
+var hotList = document.getElementById('hotList');
+document.getElementById('refreshHot').addEventListener('click', function(){
+  var items = Array.prototype.slice.call(hotList.children);
+  items.sort(function(){ return Math.random() - 0.5; });
+  items.forEach(function(n){ hotList.appendChild(n); });
+  toast('已换一批热门搜索');
+});
+
+/* ---------- 推荐关注：分页 ---------- */
+var fuItems = Array.prototype.slice.call(document.querySelectorAll('.fu-item'));
+var curPage = 1, totalPage = 3;
+var pageNumEl = document.getElementById('pageNum');
+var prevBtn = document.getElementById('prevPage');
+var nextBtn = document.getElementById('nextPage');
+
+function renderFollow(){
+  fuItems.forEach(function(n){
+    n.style.display = (n.getAttribute('data-page') === String(curPage)) ? '' : 'none';
+  });
+  pageNumEl.textContent = curPage + ' / ' + totalPage;
+  prevBtn.disabled = (curPage === 1);
+  nextBtn.disabled = (curPage === totalPage);
+}
+prevBtn.addEventListener('click', function(){ if(curPage > 1){ curPage--; renderFollow(); toast('第 ' + curPage + ' 页'); } });
+nextBtn.addEventListener('click', function(){ if(curPage < totalPage){ curPage++; renderFollow(); toast('第 ' + curPage + ' 页'); } });
+renderFollow();
+
+/* ---------- 关注按钮 ---------- */
+document.addEventListener('click', function(e){
+  var b = e.target.closest('.fu-btn');
+  if(!b) return;
+  var followed = b.classList.toggle('followed');
+  b.textContent = followed ? '已关注' : '关注';
+  toast(followed ? '已关注 TA' : '已取消关注');
+});
+</script>
+<script src="services/samepage-panel.js"></script>
+<script src="services/samepage-guide.js"></script>
+</body>
+</html>
