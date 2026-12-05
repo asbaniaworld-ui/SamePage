@@ -1,0 +1,46 @@
+body:has(.companion-page) .layout{grid-template-columns:minmax(272px,272px) minmax(0,1fr)}
+body:has(.companion-page) .sidebar{min-width:272px}
+body:has(.companion-page) .main{display:flex;flex-direction:column;height:100vh;min-width:0}
+body:has(.companion-page) #app{flex:1;min-width:0;min-height:0}
+.companion-page{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:0;align-items:stretch;height:100%;min-height:0;background:#fff}
+.companion-read,.companion-chat{min-width:0}
+.companion-read{overflow:auto;padding:48px 64px 72px}
+.companion-read .eyebrow{font-size:14px;font-weight:500;letter-spacing:0;text-transform:none;color:#1e75ae}
+.companion-read h1{font-family:"Avenir Next","PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;font-size:40px;font-weight:700;line-height:1.25;letter-spacing:0;margin:10px 0 12px;max-width:14em;color:#333b40}
+.companion-actions{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 28px}
+.companion-body{font-family:"Avenir Next","PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;font-size:18px;line-height:1.9;max-width:38rem;color:#333b40}
+.companion-body p{margin:0 0 1.15em}
+.companion-chat{display:flex;flex-direction:column;width:360px;border-left:1px solid #e6ebf0;padding:28px 22px 18px;background:#f1f4f6}
+.companion-chat-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.companion-chat-head h2{font-size:22px;font-weight:700;color:#333b40}
+.companion-messages{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:12px 0;min-height:0;max-height:none}
+.companion-msg{max-width:92%}
+.companion-msg.user{align-self:flex-end}
+.companion-msg > div{padding:12px 14px;border-radius:8px;background:#fff;color:#333b40;white-space:pre-wrap}
+.companion-msg.user > div{background:#e8f3fa}
+.companion-form{display:flex;gap:8px;align-items:flex-end}
+.companion-form textarea{flex:1;min-width:0;resize:vertical;min-height:52px;background:#fff;border:1px solid #e6ebf0;border-radius:8px;padding:10px 12px}
+.companion-debug{white-space:pre-wrap;font-size:12px;background:#f6f3ec;padding:10px;border-radius:8px;max-height:180px;overflow:auto}
+.companion-search{margin:8px 0 16px}
+.companion-search form{display:flex;gap:8px}
+.companion-search input{flex:1}
+.companion-result{display:block;width:100%;text-align:left;margin-top:8px}
+.hidden{display:none!important}
+#companion-prefs{border:0;border-radius:12px;padding:22px;width:min(460px,calc(100% - 32px))}
+#companion-prefs label{display:grid;gap:6px;margin:10px 0}
+@media(max-width:1180px){
+  .companion-page{grid-template-columns:minmax(0,1fr) 320px}
+  .companion-chat{width:320px}
+  .companion-read{padding:28px 32px 48px}
+}
+@media(max-width:860px){
+  body:has(.companion-page) .main{height:auto}
+  .companion-page{grid-template-columns:1fr;height:auto}
+  .companion-chat{width:auto;border-left:0;border-top:1px solid var(--line,#e8e8ed);padding:18px 16px 20px}
+  .companion-messages{max-height:46vh}
+}
+@media(max-width:680px){
+  body:has(.companion-page) .layout{display:block;grid-template-columns:none}
+  body:has(.companion-page) .sidebar{min-width:0}
+  .companion-read{padding:22px 16px 36px}
+}
