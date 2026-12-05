@@ -22,6 +22,7 @@ class IntegratedFlowTest(unittest.TestCase):
         os.environ["SAMEPAGE_TEST_MODEL"] = "1"
         os.environ["DEEPSEEK_API_KEY"] = ""
         os.environ["ZHIHU_ACCESS_SECRET"] = ""
+        os.environ["SAMEPAGE_SAMPLE_DATA"] = "0"
         from backend.main import serve
         cls.server = serve("127.0.0.1", 0)
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)

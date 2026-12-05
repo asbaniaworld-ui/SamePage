@@ -15,6 +15,7 @@ def init_db():
     with connect() as db:
         db.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
         _ensure_column(db, "preferences", "demo_loaded", "INTEGER DEFAULT 0")
+        _ensure_column(db, "preferences", "sample_loaded", "INTEGER DEFAULT 0")
         _ensure_column(db, "notes", "entry_date", "TEXT DEFAULT ''")
         _ensure_column(db, "notes", "entry_time", "TEXT DEFAULT ''")
         _ensure_column(db, "notes", "is_demo", "INTEGER DEFAULT 0")

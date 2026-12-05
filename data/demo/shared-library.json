@@ -1,0 +1,363 @@
+{
+  "meta": {
+    "title": "SamePage 示例数据：2026-12-05 的共读聊天与日记",
+    "exported_at": "2026-12-05",
+    "privacy": "已移除 user_id 等本机会话标识与密钥，只保留对话、日记正文和可复现的时间。",
+    "usage": "服务启动后首次打开页面会自动导入；设置 SAMEPAGE_SAMPLE_DATA=0 可关闭。"
+  },
+  "reading_history": [
+    {
+      "id": "samepage-original-demo-01",
+      "content_id": "samepage-original-demo-01",
+      "title": "把一盏灯留给晚归的人",
+      "author": "SamePage 演示文章",
+      "source_type": "演示原创",
+      "excerpt": "小区门口有一家很小的便利店，老板总把门边那盏灯开到很晚。灯不亮，也不特别，只把台阶照出浅浅的一块，让夜里回来的人看清脚下。\n\n有天我问他，凌晨以后还有人来吗。他说，有时会有晚班回来的护士，有时是赶末班车的学生，也可能只是附近的人想买一瓶水。“总有人会路过，”他说，“亮着就行。”\n\n后来我经过那条街，发现那盏灯照不到整条路，只照到门前几步。但那几步已经够了：让人知道门在哪里，也让人不必摸黑找钥匙。\n\n我想，陪伴大概也不总是把所有问题都解决。有时候，只是在对方回来的路上，留一小块看得见的地方。",
+      "url": "",
+      "opened_at": "2026-12-05T14:25:18+08:00",
+      "entry_date": "2026-12-05",
+      "entry_time": "14:25",
+      "capture_mode": "demo",
+      "is_demo": 1,
+      "platform": "demo"
+    }
+  ],
+  "notes": [],
+  "journals": [
+    {
+      "journal_id": "mxa0ivp3qlk6c",
+      "entry_date": "2026-12-05",
+      "entry_time": "14:09",
+      "title": "月亮大灯",
+      "content": "好困。\n月亮像灯泡。先想到月亮，还是先想到那盏灯，我说不清。那盏灯是什么样的，我也还没说。\n今天周六了\n现在没网\n\naaa",
+      "source_note_ids": "[]",
+      "source_refs": "[{\"type\": \"conversation\", \"sessionId\": \"article-samepage-original-demo-01-mxa0hh1q\", \"messageIds\": [\"msg_d6325b7136\", \"msg_454ca0b5d0\"]}]",
+      "status": "saved",
+      "is_demo": 0,
+      "has_demo_sources": 0,
+      "created_at": "2026-12-05T14:09:29+08:00",
+      "updated_at": "2026-12-05T14:37:22+08:00"
+    },
+    {
+      "journal_id": "mxa2ydyrov940",
+      "entry_date": "2026-12-05",
+      "entry_time": "15:17",
+      "title": "月亮像灯泡",
+      "content": "抬头看见的那一刻，觉得月亮像灯泡，特别亮，挂在干干净净的夜空里。当时我是一个人，周围很安静。看一眼就走了，已经够了。后来还会想起月亮的样子，觉得不太真实，亮得不像平时的月亮。那篇碰巧读到的文章，其实我没看懂，整篇写得都很烂吧，读了两句就不想读，就不太想看。",
+      "source_note_ids": "[\"conversation-article-samepage-original-demo-01-mxa0hh1q\"]",
+      "source_refs": "[{\"type\": \"note\", \"id\": \"conversation-article-samepage-original-demo-01-mxa0hh1q\"}]",
+      "status": "saved",
+      "is_demo": 0,
+      "has_demo_sources": 0,
+      "created_at": "2026-12-05T15:17:32+08:00",
+      "updated_at": "2026-12-05T15:17:32+08:00"
+    },
+    {
+      "journal_id": "mxa35tuzuugqh",
+      "entry_date": "2026-12-05",
+      "entry_time": "15:23",
+      "title": "那盏灯下的几步路",
+      "content": "那盏灯亮着的时候，我走过那几步路会觉得踏实。踏实是从哪来的，我说不太清，大概是看清了脚下。要是哪天灯没开，那几步就很黑，得自己留神。我平时走夜路，好像习惯先把路看清，再去摸钥匙。可忘带钥匙那次，路是看清了，钥匙却没摸到，卡在门口挺难受的。后来怎么进的門，我记不清了。",
+      "source_note_ids": "[\"conversation-article-samepage-original-demo-01-mxa1k5rm\"]",
+      "source_refs": "[{\"type\": \"journal-conversation\", \"sessionId\": \"journal-session-mxa34kp76kal1\", \"messages\": [{\"id\": \"journal-journal-session-mxa34kp76kal1-mxa34nzwkqs51\", \"role\": \"assistant\", \"content\": \"你前面念叨电费和月末账单，倒是挺在意那盏灯的“成本”的。后来你自己再想这盏灯，最先冒出来的是心疼那点电费，还是别的什么？\"}, {\"id\": \"journal-journal-session-mxa34kp76kal1-mxa34yblhzc42\", \"role\": \"user\", \"content\": \"不知道啊\"}, {\"id\": \"journal-journal-session-mxa34kp76kal1-mxa34yblpinwo\", \"role\": \"assistant\", \"content\": \"那就先不急着定性。换一边问：那盏灯亮着的那几步路，你走过时会觉得踏实，还是觉得有点多余？\"}, {\"id\": \"journal-journal-session-mxa34kp76kal1-mxa3538x522xx\", \"role\": \"user\", \"content\": \"踏实\"}, {\"id\": \"journal-journal-session-mxa34kp76kal1-mxa3538xia8en\", \"role\": \"assistant\", \"content\": \"踏实。那这踏实是从哪来的——是看清了脚下，还是知道那盏灯还亮着？\"}, {\"id\": \"journal-journal-session-mxa34kp76kal1-mxa357lji49ro\", \"role\": \"user\", \"content\": \"看清了脚下\"}, {\"id\": \"journal-journal-session-mxa34kp76kal1-mxa357ljhwnmp\", \"role\": \"assistant\", \"content\": \"看清脚下，是个很具体的事。要是哪天那盏灯没开，你走到那几步会是什么感觉？\"}, {\"id\": \"journal-journal-session-mxa34kp76kal1-mxa35albvkhi5\", \"role\": \"user\", \"content\": \"很黑\"}, {\"id\": \"journal-journal-session-mxa34kp76kal1-mxa35albg0s0i\", \"role\": \"assistant\", \"content\": \"很黑，那几步就变成得自己留神了。你平时走夜路，是习惯先把路看清还是先摸钥匙？\"}, {\"id\": \"journal-journal-session-mxa34kp76kal1-mxa35f4f5rwhf\", \"role\": \"user\", \"content\": \"看清\"}, {\"id\": \"journal-journal-session-mxa34kp76kal1-mxa35f4fta9dm\", \"role\": \"assistant\", \"content\": \"看清路这件事，你好像挺在意顺序的。那忘带钥匙那次，是已经把路看清了，才发现摸不到钥匙？\"}, {\"id\": \"journal-journal-session-mxa34kp76kal1-mxa35kzijrdxk\", \"role\": \"user\", \"content\": \"摸不到钥匙\"}, {\"id\": \"journal-journal-session-mxa34kp76kal1-mxa35kzivqoxx\", \"role\": \"assistant\", \"content\": \"路看清了，钥匙却没摸到，那一刻卡在门口挺难受的。后来是等家里人回来开的门，还是想别的办法了？\"}]}, {\"type\": \"note\", \"id\": \"conversation-article-samepage-original-demo-01-mxa1k5rm\"}]",
+      "status": "saved",
+      "is_demo": 0,
+      "has_demo_sources": 0,
+      "created_at": "2026-12-05T15:23:19+08:00",
+      "updated_at": "2026-12-05T15:30:35+08:00"
+    },
+    {
+      "journal_id": "mxa5x33zbgs02",
+      "entry_date": "2026-12-05",
+      "entry_time": "16:40",
+      "title": "灯亮着就好",
+      "content": "聊到书里那个老板把灯留到很晚，我更在意的是他为什么留。他说“总有人会路过”，我信这个说法，觉得他善良。善良是“亮着就行”这种不声张，还是得让人感觉到才算？我想，不声张也行。被帮到的人可能一直不知道，这样的善意我仍然觉得成立。那我自己做点什么不声张的事时，多少还是希望对方察觉到——不是要什么，只是想知道自己没白做。",
+      "source_note_ids": "[\"conversation-article-samepage-original-demo-01-mxa1k5rm\"]",
+      "source_refs": "[{\"type\": \"journal-conversation\", \"sessionId\": \"journal-session-mxa5qtevn8exf\", \"messages\": [{\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5qxpkeg3me\", \"role\": \"assistant\", \"content\": \"“月末账单爆表了直接”——这句挺像被数字逼到眼前的。那盏灯的电费小，账单一大，还会觉得它值吗？\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5r5tyggunq\", \"role\": \"user\", \"content\": \"不会吧\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5r5ty92xcm\", \"role\": \"assistant\", \"content\": \"嗯，账单一大，小钱也容易被算成负担。你平时看账单，是那种会一项项翻的人吗？\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5rindiwcet\", \"role\": \"user\", \"content\": \"是的\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5rindhk6j0\", \"role\": \"assistant\", \"content\": \"一项项看，那看到哪一项的时候，最容易被“这个钱花得值不值”绊住？\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5rpld8bgtd\", \"role\": \"user\", \"content\": \"不知道\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5rpldj1d82\", \"role\": \"assistant\", \"content\": \"那换个说法：翻账单时，你会先停在哪一栏？\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5rv1ezekpa\", \"role\": \"user\", \"content\": \"我不翻账单\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5rv1e3hdrt\", \"role\": \"assistant\", \"content\": \"那刚才说的一项项看，是别的地方在算，还是随口一说？\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5s0k497he7\", \"role\": \"user\", \"content\": \"乱讲\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5s0k4vzp2a\", \"role\": \"assistant\", \"content\": \"刚才那句是我自己接岔了，你没说过翻账单。\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5s6obyaakt\", \"role\": \"user\", \"content\": \"我乱讲的\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5s6ob20zea\", \"role\": \"assistant\", \"content\": \"行，那就当我被你绕了一下。那出门忘带钥匙这事，是真的吧？\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5scymzipby\", \"role\": \"user\", \"content\": \"也是假的\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5scymz08cv\", \"role\": \"assistant\", \"content\": \"那我就不追着这些问啦。你今天想聊点别的什么吗？\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5sjtk99c8k\", \"role\": \"user\", \"content\": \"聊聊这本书\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5sjtkhx6wp\", \"role\": \"assistant\", \"content\": \"书里那个老板把灯留到很晚，你读的时候，是更在意他为什么留，还是那几步路照出来的感觉？\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5soxeo3gb3\", \"role\": \"user\", \"content\": \"为什么留\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5soxeqe2hk\", \"role\": \"assistant\", \"content\": \"他说“总有人会路过”，这理由听起来不像是为了谁，你信这个说法吗？\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5stni0e9y3\", \"role\": \"user\", \"content\": \"信\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5stni1p7hd\", \"role\": \"assistant\", \"content\": \"信的话，那“亮着就行”这句里，你觉得他是在意路过的人，还是更在意自己有个理由开着？\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5t3rgpasvf\", \"role\": \"user\", \"content\": \"他善良\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5t3rg52dt6\", \"role\": \"assistant\", \"content\": \"善良这个判断挺干脆的。书里有没有哪句话让你觉得他善良，而不只是顺手开个灯？\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5tbfikrpri\", \"role\": \"user\", \"content\": \"忘了\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5tbfiarm1l\", \"role\": \"assistant\", \"content\": \"那就不抠原文了。你觉得善良是“亮着就行”这种不声张，还是得让人感觉到才算？\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5tmi4faa5q\", \"role\": \"user\", \"content\": \"不声张也行\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5tmi44ws0n\", \"role\": \"assistant\", \"content\": \"不声张也行，那被帮到的人可能一直不知道。这样看不见的善意，你还会觉得它成立吗？\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5tsdk0wgkb\", \"role\": \"user\", \"content\": \"成立\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5tsdknq57z\", \"role\": \"assistant\", \"content\": \"成立的话，是不是因为你觉得善意本来就不需要回报？\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5tub6xiggu\", \"role\": \"user\", \"content\": \"是\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5tub6zxfee\", \"role\": \"assistant\", \"content\": \"那你自己做点什么不声张的事时，是觉得这样就够了，还是多少会希望对方察觉到？\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5tz9vdyl8n\", \"role\": \"user\", \"content\": \"察觉到\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5tz9vh0gtd\", \"role\": \"assistant\", \"content\": \"这个和“不声张也行”放一起，挺有意思的。是希望被察觉到什么呢，还是只是想知道自己没白做？\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5u3t72zvfq\", \"role\": \"user\", \"content\": \"没白做\"}, {\"id\": \"journal-journal-session-mxa5qtevn8exf-mxa5u3t74i6wn\", \"role\": \"assistant\", \"content\": \"没白做——这个念头来的时候，通常是你已经做完某件事之后了，还是做之前就在想？\"}]}, {\"type\": \"note\", \"id\": \"conversation-article-samepage-original-demo-01-mxa1k5rm\"}]",
+      "status": "saved",
+      "is_demo": 0,
+      "has_demo_sources": 0,
+      "created_at": "2026-12-05T16:40:30+08:00",
+      "updated_at": "2026-12-05T16:40:30+08:00"
+    }
+  ],
+  "journal_versions": [
+    {
+      "id": "ver_704fb5d1a9a5",
+      "journal_id": "mxa0ivp3qlk6c",
+      "version": 1,
+      "title": "灯",
+      "content": "灯。\n\n月亮像灯泡。先想到月亮，还是先想到那盏灯，我说不清。那盏灯是什么样的，我也还没说。",
+      "instruction": "初次保存",
+      "created_at": "2026-12-05T14:09:29+08:00"
+    },
+    {
+      "id": "ver_728bef0634f3",
+      "journal_id": "mxa0ivp3qlk6c",
+      "version": 2,
+      "title": "月亮大灯",
+      "content": "灯。\n\n月亮像灯泡。先想到月亮，还是先想到那盏灯，我说不清。那盏灯是什么样的，我也还没说。",
+      "instruction": "修改前",
+      "created_at": "2026-12-05T14:12:35+08:00"
+    },
+    {
+      "id": "ver_a7130e7cc227",
+      "journal_id": "mxa0ivp3qlk6c",
+      "version": 3,
+      "title": "月亮大灯",
+      "content": "好困。\n月亮像灯泡。先想到月亮，还是先想到那盏灯，我说不清。那盏灯是什么样的，我也还没说。\n好好好好好好",
+      "instruction": "修改前",
+      "created_at": "2026-12-05T14:14:56+08:00"
+    },
+    {
+      "id": "ver_4735a6d5435d",
+      "journal_id": "mxa0ivp3qlk6c",
+      "version": 4,
+      "title": "月亮大灯",
+      "content": "好困。\n月亮像灯泡。先想到月亮，还是先想到那盏灯，我说不清。那盏灯是什么样的，我也还没说。\n今天周六了",
+      "instruction": "修改前",
+      "created_at": "2026-12-05T14:15:06+08:00"
+    },
+    {
+      "id": "ver_42f63358a16e",
+      "journal_id": "mxa0ivp3qlk6c",
+      "version": 5,
+      "title": "月亮大灯",
+      "content": "好困。\n月亮像灯泡。先想到月亮，还是先想到那盏灯，我说不清。那盏灯是什么样的，我也还没说。\n今天周六了\n现在没网",
+      "instruction": "修改前",
+      "created_at": "2026-12-05T14:37:22+08:00"
+    },
+    {
+      "id": "ver_610ee03b1f85",
+      "journal_id": "mxa2ydyrov940",
+      "version": 1,
+      "title": "月亮像灯泡",
+      "content": "抬头看见的那一刻，觉得月亮像灯泡，特别亮，挂在干干净净的夜空里。当时我是一个人，周围很安静。看一眼就走了，已经够了。后来还会想起月亮的样子，觉得不太真实，亮得不像平时的月亮。那篇碰巧读到的文章，其实我没看懂，整篇写得都很烂吧，读了两句就不想读，就不太想看。",
+      "instruction": "初次保存",
+      "created_at": "2026-12-05T15:17:32+08:00"
+    },
+    {
+      "id": "ver_04bead3482ce",
+      "journal_id": "mxa35tuzuugqh",
+      "version": 1,
+      "title": "那盏灯下的几步路",
+      "content": "那盏灯亮着的时候，我走过那几步路会觉得踏实。踏实是从哪来的，我说不太清，大概是看清了脚下。要是哪天灯没开，那几步就很黑，得自己留神。我平时走夜路，好像习惯先把路看清，再去摸钥匙。可忘带钥匙那次，路是看清了，钥匙却没摸到，卡在门口挺难受的。后来怎么进的門，我记不清了。",
+      "instruction": "初次保存",
+      "created_at": "2026-12-05T15:23:19+08:00"
+    },
+    {
+      "id": "ver_b612371362db",
+      "journal_id": "mxa35tuzuugqh",
+      "version": 2,
+      "title": "那盏灯下的几步路",
+      "content": "那盏灯亮着的时候，我走过那几步路会觉得踏实。踏实是从哪来的，我说不太清，大概是看清了脚下。要是哪天灯没开，那几步就很黑，得自己留神。我平时走夜路，好像习惯先把路看清，再去摸钥匙。可忘带钥匙那次，路是看清了，钥匙却没摸到，卡在门口挺难受的。后来怎么进的門，我记不清了。\n\n\n\nbbbbbb",
+      "instruction": "修改前",
+      "created_at": "2026-12-05T15:30:24+08:00"
+    },
+    {
+      "id": "ver_7c054ba4ff26",
+      "journal_id": "mxa35tuzuugqh",
+      "version": 3,
+      "title": "那盏灯下的几步路",
+      "content": "那盏灯亮着的时候，我走过那几步路会觉得踏实。踏实是从哪来的，我说不太清，大概是看清了脚下。要是哪天灯没开，那几步就很黑，得自己留神。我平时走夜路，好像习惯先把路看清，再去摸钥匙。可忘带钥匙那次，路是看清了，钥匙却没摸到，卡在门口挺难受的。后来怎么进的門，我记不清了。\n\n\n\nbbbbbb\nkdjsa",
+      "instruction": "恢复到版本1之前",
+      "created_at": "2026-12-05T15:30:35+08:00"
+    },
+    {
+      "id": "ver_7d4a6e1bc1cb",
+      "journal_id": "mxa5x33zbgs02",
+      "version": 1,
+      "title": "灯亮着就好",
+      "content": "聊到书里那个老板把灯留到很晚，我更在意的是他为什么留。他说“总有人会路过”，我信这个说法，觉得他善良。善良是“亮着就行”这种不声张，还是得让人感觉到才算？我想，不声张也行。被帮到的人可能一直不知道，这样的善意我仍然觉得成立。那我自己做点什么不声张的事时，多少还是希望对方察觉到——不是要什么，只是想知道自己没白做。",
+      "instruction": "初次保存",
+      "created_at": "2026-12-05T16:40:30+08:00"
+    }
+  ],
+  "conversations": [
+    {
+      "sessionId": "article-samepage-original-demo-01-mx9zbbcy",
+      "title": "把一盏灯留给晚归的人",
+      "startedAt": "2026-12-05T13:36:18+08:00",
+      "source": {
+        "id": "samepage-original-demo-01",
+        "title": "把一盏灯留给晚归的人"
+      },
+      "messages": [
+        {
+          "id": "msg_f61323f8b7",
+          "role": "user",
+          "content": "我觉得很不错",
+          "createdAt": "2026-12-05T13:36:18+08:00"
+        },
+        {
+          "id": "msg_d9dc2ce407",
+          "role": "assistant",
+          "content": "服务器还没有配置 DeepSeek API Key。配置后，书友就能开始陪你聊。",
+          "createdAt": "2026-12-05T13:36:19+08:00"
+        }
+      ]
+    },
+    {
+      "sessionId": "article-samepage-original-demo-01-mx9zt9eq",
+      "title": "把一盏灯留给晚归的人",
+      "startedAt": "2026-12-05T13:49:41+08:00",
+      "source": {
+        "id": "samepage-original-demo-01",
+        "title": "把一盏灯留给晚归的人"
+      },
+      "messages": [
+        {
+          "id": "msg_9046f52320",
+          "role": "user",
+          "content": "我觉得挺不错",
+          "createdAt": "2026-12-05T13:49:41+08:00"
+        },
+        {
+          "id": "msg_775c7d1ae0",
+          "role": "assistant",
+          "content": "嗯，我也觉得这篇的分寸感挺好。它没把陪伴说得多重，就是“留一小块看得见的地方”，这个说法比“解决问题”更贴切。",
+          "createdAt": "2026-12-05T13:49:41+08:00"
+        }
+      ]
+    },
+    {
+      "sessionId": "article-samepage-original-demo-01-mxa0gjh6",
+      "title": "把一盏灯留给晚归的人",
+      "startedAt": "2026-12-05T14:08:02+08:00",
+      "source": {
+        "id": "samepage-original-demo-01",
+        "title": "把一盏灯留给晚归的人"
+      },
+      "messages": [
+        {
+          "id": "msg_d415e025aa",
+          "role": "user",
+          "content": "月亮像灯泡",
+          "createdAt": "2026-12-05T14:08:02+08:00"
+        },
+        {
+          "id": "msg_a0aee08cc9",
+          "role": "assistant",
+          "content": "月亮像灯泡，这个比喻挺好的。今晚看着它，是不是有点那盏灯的感觉。",
+          "createdAt": "2026-12-05T14:08:03+08:00"
+        }
+      ]
+    },
+    {
+      "sessionId": "article-samepage-original-demo-01-mxa0hh1q",
+      "title": "把一盏灯留给晚归的人",
+      "startedAt": "2026-12-05T14:08:37+08:00",
+      "source": {
+        "id": "samepage-original-demo-01",
+        "title": "把一盏灯留给晚归的人"
+      },
+      "messages": [
+        {
+          "id": "msg_d6325b7136",
+          "role": "user",
+          "content": "月亮像灯泡",
+          "createdAt": "2026-12-05T14:08:37+08:00"
+        },
+        {
+          "id": "msg_454ca0b5d0",
+          "role": "assistant",
+          "content": "月亮像灯泡，正好接上文章里那盏亮到很晚的灯。",
+          "createdAt": "2026-12-05T14:08:38+08:00"
+        }
+      ]
+    },
+    {
+      "sessionId": "article-samepage-original-demo-01-mxa0tcbp",
+      "title": "把一盏灯留给晚归的人",
+      "startedAt": "2026-12-05T14:17:46+08:00",
+      "source": {
+        "id": "samepage-original-demo-01",
+        "title": "把一盏灯留给晚归的人"
+      },
+      "messages": [
+        {
+          "id": "msg_711ee9265b",
+          "role": "user",
+          "content": "我想喝水",
+          "createdAt": "2026-12-05T14:17:46+08:00"
+        },
+        {
+          "id": "msg_54144c0d61",
+          "role": "assistant",
+          "content": "去倒一杯吧，凉的热的都行。喝完想接着聊那盏灯，或者随便说点别的，我都在。",
+          "createdAt": "2026-12-05T14:17:47+08:00"
+        }
+      ]
+    },
+    {
+      "sessionId": "article-samepage-original-demo-01-mxa1c5vb",
+      "title": "把一盏灯留给晚归的人",
+      "startedAt": "2026-12-05T14:32:24+08:00",
+      "source": {
+        "id": "samepage-original-demo-01",
+        "title": "把一盏灯留给晚归的人"
+      },
+      "messages": [
+        {
+          "id": "msg_c757c4f1b4",
+          "role": "user",
+          "content": "整条路",
+          "createdAt": "2026-12-05T14:32:24+08:00"
+        },
+        {
+          "id": "msg_40637fa0c8",
+          "role": "assistant",
+          "content": "整条路亮不起来，也没必要。门前那几步看清了，人就能接着走。",
+          "createdAt": "2026-12-05T14:32:25+08:00"
+        }
+      ]
+    },
+    {
+      "sessionId": "article-samepage-original-demo-01-mxa1k5rm",
+      "title": "把一盏灯留给晚归的人",
+      "startedAt": "2026-12-05T14:38:56+08:00",
+      "source": {
+        "id": "samepage-original-demo-01",
+        "title": "把一盏灯留给晚归的人"
+      },
+      "messages": [
+        {
+          "id": "msg_0c8cb567ad",
+          "role": "user",
+          "content": "出门老是忘记带钥匙",
+          "createdAt": "2026-12-05T14:38:56+08:00"
+        },
+        {
+          "id": "msg_50d638c6aa",
+          "role": "assistant",
+          "content": "出门老忘带钥匙，确实挺折腾的。文章里那盏灯照到门前几步，让晚归的人不用摸黑找钥匙——你这一说，我倒是觉得那几步挺实在的。",
+          "createdAt": "2026-12-05T14:38:57+08:00"
+        },
+        {
+          "id": "msg_816df171cc",
+          "role": "user",
+          "content": "那不会浪费电费吗",
+          "createdAt": "2026-12-05T14:39:12+08:00"
+        },
+        {
+          "id": "msg_da5da5698e",
+          "role": "assistant",
+          "content": "会花一点电费，但一盏小灯耗电不多。老板大概觉得，这点钱换有人看清台阶，值。",
+          "createdAt": "2026-12-05T14:39:14+08:00"
+        },
+        {
+          "id": "msg_357bc142c4",
+          "role": "user",
+          "content": "月末账单爆表了直接",
+          "createdAt": "2026-12-05T14:39:32+08:00"
+        },
+        {
+          "id": "msg_c23964a3bf",
+          "role": "assistant",
+          "content": "那这盏灯的钱，确实得算进账单里了。爆表的时候，再小的开销也扎眼。",
+          "createdAt": "2026-12-05T14:39:34+08:00"
+        }
+      ]
+    }
+  ]
+}

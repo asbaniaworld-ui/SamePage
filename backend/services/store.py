@@ -1,6 +1,7 @@
 """Shared reading, note and journal storage."""
 from datetime import datetime
 import json
+import os
 import uuid
 
 from backend.config import root
@@ -58,10 +59,11 @@ def ensure_user(user_id):
     with connect() as db:
         db.execute(
             """INSERT OR IGNORE INTO preferences
-            (user_id,tone,reply_length,follow_up_frequency,memory_permission,reading_interests,note_assist_permission,demo_loaded)
-            VALUES (?,?,?,?,?,?,?,?)""",
-            (user_id, "自然随意", "简短", "较少", 1, "", 0, 0),
+            (user_id,tone,reply_length,follow_up_frequency,memory_permission,reading_interests,note_assist_permission,demo_loaded,sample_loaded)
+            VALUES (?,?,?,?,?,?,?,?,?)""",
+            (user_id, "自然随意", "简短", "较少", 1, "", 0, 0, 0),
         )
+        ensure_sample_data(db, user_id)
 
 
 def preferences(user_id):
@@ -430,6 +432,34 @@ def library(user_id):
     return {"articles": articles, "notes": notes, "journals": journals}
 
 
+def sample_data_enabled():
+    return os.getenv("SAMEPAGE_SAMPLE_DATA", "1") != "0"
+
+
+def ensure_sample_data(db, user_id):
+    """Import the bundled sample library once, for an account with no records yet."""
+    if not sample_data_enabled():
+        return False
+    row = db.execute("SELECT sample_loaded FROM preferences WHERE user_id=?", (user_id,)).fetchone()
+    if not row or row["sample_loaded"]:
+        return False
+    has_records = any(
+        db.execute(f"SELECT 1 FROM {table} WHERE user_id=? LIMIT 1", (user_id,)).fetchone()
+        for table in ("messages", "notes", "journals", "reading_history")
+    )
+    imported = False
+    if not has_records:
+        seed_shared_library(db, user_id)
+        imported = True
+    db.execute("UPDATE preferences SET sample_loaded=1 WHERE user_id=?", (user_id,))
+    return imported
+
+
+def shared_demo():
+    fixture = root() / "data" / "demo" / "shared-library.json"
+    return json.loads(fixture.read_text(encoding="utf-8")) if fixture.is_file() else {}
+
+
 def conversations(user_id):
     ensure_user(user_id)
     with connect() as db:
@@ -438,7 +468,8 @@ def conversations(user_id):
             WHERE user_id=? ORDER BY created_at ASC, rowid ASC""",
             (user_id,),
         ).fetchall()
-        demo = db.execute("SELECT demo_loaded FROM preferences WHERE user_id=?", (user_id,)).fetchone()[0]
+        flags = db.execute("SELECT demo_loaded, sample_loaded FROM preferences WHERE user_id=?", (user_id,)).fetchone()
+        demo, sample = flags["demo_loaded"], flags["sample_loaded"]
         titles = {row["id"]: row["title"] for row in db.execute("SELECT id,title FROM reading_history WHERE user_id=?", (user_id,))}
     grouped = {}
     for row in rows:
@@ -465,14 +496,51 @@ def conversations(user_id):
                 item = dict(item)
                 item["isDemo"] = True
                 items.append(item)
+    if sample and sample_data_enabled():
+        existing = {item["sessionId"] for item in items}
+        items.extend({**item, "isDemo": True} for item in shared_demo().get("conversations", [])
+                     if item["sessionId"] not in existing)
     return {"conversations": items}
+
+
+def seed_shared_library(db, user_id):
+    data = shared_demo()
+    # Only published library fields can enter the recipient's account.
+    fields = {
+        "reading_history": "id content_id title author source_type excerpt url opened_at entry_date entry_time capture_mode platform",
+        "notes": "note_id content_id source_message_ids original_text note_text record_mode created_at content_url content_title entry_date entry_time",
+        "journals": "journal_id entry_date entry_time title content source_note_ids source_refs status has_demo_sources created_at updated_at",
+    }
+    for table, names in fields.items():
+        columns = names.split()
+        values = ",".join("?" for _ in range(len(columns) + 2))
+        db.executemany(
+            f"INSERT OR IGNORE INTO {table} (user_id,is_demo,{','.join(columns)}) VALUES ({values})",
+            [(user_id, 1, *(row.get(column) for column in columns)) for row in data.get(table, [])],
+        )
+    for version in data.get("journal_versions", []):
+        db.execute(
+            """INSERT OR IGNORE INTO journal_versions
+               (id,user_id,journal_id,version,title,content,instruction,created_at)
+               SELECT ?,?,?,?,?,?,?,? WHERE EXISTS
+               (SELECT 1 FROM journals WHERE user_id=? AND journal_id=? AND is_demo=1)""",
+            (uuid.uuid5(uuid.NAMESPACE_URL, f"samepage:{user_id}:{version['id']}").hex, user_id,
+             version["journal_id"], version["version"], version["title"], version["content"],
+             version["instruction"], version["created_at"], user_id, version["journal_id"]),
+        )
 
 
 def seed_demo(user_id):
     ensure_user(user_id)
     with connect() as db:
         if db.execute("SELECT demo_loaded FROM preferences WHERE user_id=?", (user_id,)).fetchone()[0]:
-            return library(user_id) | {"already": True}
+            seed_shared_library(db, user_id)
+            db.execute("UPDATE preferences SET sample_loaded=1 WHERE user_id=?", (user_id,))
+            already_loaded = True
+        else:
+            already_loaded = False
+    if already_loaded:
+        return library(user_id) | {"already": True}
     fixture = root() / "data" / "demo" / "zhihu_content.json"
     if fixture.is_file():
         raw = json.loads(fixture.read_text(encoding="utf-8"))
@@ -507,14 +575,17 @@ def seed_demo(user_id):
             "isDemo": True, "hasDemoSources": True, "status": "saved",
         })
     with connect() as db:
-        db.execute("UPDATE preferences SET demo_loaded=1 WHERE user_id=?", (user_id,))
+        seed_shared_library(db, user_id)
+        db.execute("UPDATE preferences SET demo_loaded=1, sample_loaded=1 WHERE user_id=?", (user_id,))
     return library(user_id) | {"already": False}
 
 
 def clear_demo(user_id):
     with connect() as db:
+        db.execute("""DELETE FROM journal_versions WHERE user_id=? AND journal_id IN
+                      (SELECT journal_id FROM journals WHERE user_id=? AND is_demo=1)""", (user_id, user_id))
         db.execute("DELETE FROM reading_history WHERE user_id=? AND is_demo=1", (user_id,))
         db.execute("DELETE FROM notes WHERE user_id=? AND is_demo=1", (user_id,))
         db.execute("DELETE FROM journals WHERE user_id=? AND is_demo=1", (user_id,))
-        db.execute("UPDATE preferences SET demo_loaded=0 WHERE user_id=?", (user_id,))
+        db.execute("UPDATE preferences SET demo_loaded=0, sample_loaded=1 WHERE user_id=?", (user_id,))
     return library(user_id)
