@@ -60,6 +60,16 @@ class SampleDataTest(unittest.TestCase):
         self.assertEqual(library["articles"], [])
         self.assertEqual(store.conversations("empty-user")["conversations"], [])
 
+    def test_clearing_demo_rows_also_hides_the_bundled_conversations(self):
+        from backend.services import store
+        self.assertEqual(len(store.conversations("reset-user")["conversations"]), 7)
+        store.save_note("reset-user", "这是我自己写的")
+        cleared = store.clear_demo("reset-user")
+        self.assertEqual(cleared["journals"], [])
+        self.assertEqual([item["text"] for item in cleared["notes"]], ["这是我自己写的"])
+        self.assertEqual(store.conversations("reset-user")["conversations"], [])
+        self.assertEqual(store.library("reset-user")["journals"], [])
+
     def test_existing_records_are_not_mixed_with_samples(self):
         from backend.services import store
         os.environ["SAMEPAGE_SAMPLE_DATA"] = "0"

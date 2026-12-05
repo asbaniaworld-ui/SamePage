@@ -469,7 +469,11 @@ def conversations(user_id):
             (user_id,),
         ).fetchall()
         flags = db.execute("SELECT demo_loaded, sample_loaded FROM preferences WHERE user_id=?", (user_id,)).fetchone()
-        demo, sample = flags["demo_loaded"], flags["sample_loaded"]
+        demo = flags["demo_loaded"]
+        # Bundled conversations belong to the bundled rows: once those are cleared, hide them too.
+        sample = bool(flags["sample_loaded"]) and bool(
+            db.execute("SELECT 1 FROM journals WHERE user_id=? AND is_demo=1 LIMIT 1", (user_id,)).fetchone()
+        )
         titles = {row["id"]: row["title"] for row in db.execute("SELECT id,title FROM reading_history WHERE user_id=?", (user_id,))}
     grouped = {}
     for row in rows:
