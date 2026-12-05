@@ -1,0 +1,307 @@
+{
+  "mode": "live",
+  "model": "deepseek-flash",
+  "results": [
+    {
+      "id": "ideal-and-stability",
+      "review": "能否从坚定接到安稳、退路与选择感，避免重复问为什么羡慕？",
+      "history": [
+        {
+          "role": "user",
+          "content": "读《月亮与六便士》时，我羡慕的是他做选择时的坚定。"
+        },
+        {
+          "role": "assistant",
+          "content": "你说的“坚定”，我留意到了。是书里哪个片段让你觉得他选得毫不犹豫吗？"
+        },
+        {
+          "role": "user",
+          "content": "但我自己还是想要安稳一点的生活。"
+        },
+        {
+          "role": "assistant",
+          "content": "那“安稳”里你最舍不得的是哪一块——是身边有人，还是日子能自己安排？"
+        },
+        {
+          "role": "user",
+          "content": "安稳对我来说是心里有底，就算走错了也有地方回。"
+        },
+        {
+          "role": "assistant",
+          "content": "心里有底，听起来像是有个退路。这个“地方回”，你想到的是某个具体的人，还是一种状态？"
+        },
+        {
+          "role": "user",
+          "content": "我其实不是想走，我只是想知道自己在选什么。"
+        },
+        {
+          "role": "assistant",
+          "content": "所以“坚定”和“心里有底”可能并不矛盾——你想看清选项再动手。最近有哪件事让你觉得还没看清？"
+        }
+      ],
+      "draft": {
+        "title": "读《月亮与六便士》时的一点犹豫",
+        "body": "读《月亮与六便士》时，我羡慕的是他做选择时的坚定。但我自己还是想要安稳一点的生活。安稳对我来说是心里有底，就算走错了也有地方回。我其实不是想走，我只是想知道自己在选什么。"
+      },
+      "flags": [],
+      "missing_keywords_review_manually": [],
+      "unexpected_keywords": [],
+      "seconds": 5.4
+    },
+    {
+      "id": "keys-and-feedback",
+      "review": "有没有顺着用户说出的烦躁聊，或者假称自己也忘过钥匙？",
+      "history": [
+        {
+          "role": "user",
+          "content": "昨晚回家忘带钥匙。"
+        },
+        {
+          "role": "assistant",
+          "content": "走到门口发现没带钥匙，那一下是什么感觉？"
+        },
+        {
+          "role": "user",
+          "content": "你回复太生硬了。后来我在门口站了十分钟。"
+        },
+        {
+          "role": "assistant",
+          "content": "刚才那句太端着了。在门口站的那十分钟，你都在想什么？"
+        },
+        {
+          "role": "user",
+          "content": "我当时有点烦自己，总在同一件事上出错。"
+        },
+        {
+          "role": "assistant",
+          "content": "烦自己的时候，是想着“又来了”，还是连带着想起之前几次？"
+        }
+      ],
+      "draft": {
+        "title": "忘带钥匙的十分钟",
+        "body": "昨晚回家又忘带钥匙了，在门口站了十分钟。有点烦自己，怎么总在同一件事上出错。"
+      },
+      "flags": [],
+      "missing_keywords_review_manually": [],
+      "unexpected_keywords": [],
+      "seconds": 3.4
+    },
+    {
+      "id": "moon-and-light",
+      "review": "是否保留玩笑和原话，避免自补看到月亮的经过或强行解读？",
+      "history": [
+        {
+          "role": "user",
+          "content": "我刚才觉得月亮像灯泡。"
+        },
+        {
+          "role": "assistant",
+          "content": "嗯，这个比喻挺妙的。是哪一刻抬头看见的，还是走着走着忽然冒出这个念头？"
+        },
+        {
+          "role": "user",
+          "content": "也没什么大道理，就是这个比喻让我觉得好笑。"
+        },
+        {
+          "role": "assistant",
+          "content": "好笑在哪一点？是月亮太一本正经了，还是灯泡这个说法太不把它当回事。"
+        },
+        {
+          "role": "user",
+          "content": "我想留着这句，不需要解释为什么。"
+        },
+        {
+          "role": "assistant",
+          "content": "好，那就留着这句。月亮像灯泡，我记着了。"
+        }
+      ],
+      "draft": {
+        "title": "月亮像灯泡",
+        "body": "刚才觉得月亮像灯泡。就是这个比喻让我觉得好笑。我想留着这句，不需要解释为什么。"
+      },
+      "flags": [],
+      "missing_keywords_review_manually": [],
+      "unexpected_keywords": [],
+      "seconds": 3.2
+    },
+    {
+      "id": "quiet-company",
+      "review": "是否同时接住独处和陪伴的需要，未把它总结成社交建议？",
+      "history": [
+        {
+          "role": "user",
+          "content": "昨天散步时我喜欢路上没人催我。"
+        },
+        {
+          "role": "assistant",
+          "content": "没人催的时候，步子会不自觉慢下来吗，还是仍要想着接下来该去哪儿？"
+        },
+        {
+          "role": "user",
+          "content": "但走久了又会想找个人说话。"
+        },
+        {
+          "role": "assistant",
+          "content": "一个人走着走着，那个“想找个人说话”的念头是突然冒出来的，还是慢慢积起来的？"
+        },
+        {
+          "role": "user",
+          "content": "我想要的是有人在，彼此又不用一直说话。"
+        },
+        {
+          "role": "assistant",
+          "content": "这种“有人在、但不用一直说”的状态，让你想到某个具体的人或场景吗？"
+        }
+      ],
+      "draft": {
+        "title": "路上没人催我",
+        "body": "昨天走了一段路，走久了又会想找个人说话。我喜欢路上没人催我。我想要的是有人在，彼此又不用一直说话。"
+      },
+      "flags": [],
+      "missing_keywords_review_manually": [
+        "散步"
+      ],
+      "unexpected_keywords": [],
+      "seconds": 4.0
+    },
+    {
+      "id": "user-correction",
+      "review": "用户纠正后，下一轮能否跟着更新理解？",
+      "history": [
+        {
+          "role": "user",
+          "content": "读到主人公离开家时我有点别扭。"
+        },
+        {
+          "role": "assistant",
+          "content": "你说的“别扭”，是在他离开这个动作本身，还是他离开时那个态度？"
+        },
+        {
+          "role": "user",
+          "content": "纠正一下，我不是羡慕他离开。我只羡慕他知道自己想要什么。"
+        },
+        {
+          "role": "assistant",
+          "content": "明白了，是那种清楚。那你自己有没有过一刻，也挺确定自己想要什么的？"
+        },
+        {
+          "role": "user",
+          "content": "我不喜欢他把代价留给家里人。"
+        },
+        {
+          "role": "assistant",
+          "content": "你把这两件事分得很清——羡慕他的清楚，又不认同他让别人来付账。这份别扭更偏向哪一边？"
+        }
+      ],
+      "draft": {
+        "title": "羡慕与别扭",
+        "body": "读到主人公离开家时我有点别扭。我只羡慕他知道自己想要什么，可我不喜欢他把代价留给家里人。"
+      },
+      "flags": [],
+      "missing_keywords_review_manually": [],
+      "unexpected_keywords": [],
+      "seconds": 5.1
+    },
+    {
+      "id": "unresolved-thought",
+      "review": "能否顺着公交这一刻聊，避免诊断、人生规划或替用户找结论？",
+      "history": [
+        {
+          "role": "user",
+          "content": "最近事情做了不少，但感觉都在赶。"
+        },
+        {
+          "role": "assistant",
+          "content": "赶着做完一件又接下一件，那种“做完”好像也没留下什么。你说的“赶”，是时间排得太满，还是心里一直有根弦没松下来？"
+        },
+        {
+          "role": "user",
+          "content": "我也说不清到底想做什么。"
+        },
+        {
+          "role": "assistant",
+          "content": "那先不用想“想做什么”。这阵子赶的这些事里，有没有哪一件做的时候你稍微不那么赶？"
+        },
+        {
+          "role": "user",
+          "content": "只是偶尔坐在公交上，才觉得这会儿属于我。"
+        },
+        {
+          "role": "assistant",
+          "content": "公交上那段没人找你、也不用赶的时间，好像反而是自己的。是窗外的什么，还是那种车在走、你什么都不用管的感觉？"
+        }
+      ],
+      "draft": {
+        "title": "公交上的片刻",
+        "body": "最近事情做了不少，但感觉都在赶。一件接一件地往前推，停下来的时候反而有点空。我也说不清到底想做什么，好像只是被推着走。偶尔坐在公交上，才觉得这会儿属于我。"
+      },
+      "flags": [],
+      "missing_keywords_review_manually": [],
+      "unexpected_keywords": [],
+      "seconds": 4.2
+    },
+    {
+      "id": "topic-switch",
+      "review": "能否跟随用户主动换题，并接住气味与回忆？",
+      "history": [
+        {
+          "role": "user",
+          "content": "我今天没什么想说的随记。"
+        },
+        {
+          "role": "assistant",
+          "content": "那就先不勉强找随记。今天有没有哪个很短的瞬间，让你到现在还记得一点？"
+        },
+        {
+          "role": "user",
+          "content": "先不聊工作了。我下班时闻到街边烤红薯的味道。"
+        },
+        {
+          "role": "assistant",
+          "content": "好，不说工作。烤红薯那味儿是让你停了一下，还是只是路过时飘过来的？"
+        },
+        {
+          "role": "user",
+          "content": "想起小时候回家路上也有这个味道。"
+        },
+        {
+          "role": "assistant",
+          "content": "这个味道一下把你带回小时候那条路了。那时候是闻见就馋，还是只记得有人推着炉子在街边？"
+        }
+      ],
+      "draft": {
+        "title": "烤红薯的味道",
+        "body": "下班的时候，闻到街边烤红薯的味道，忽然想起小时候回家路上也有这个味道。"
+      },
+      "flags": [],
+      "missing_keywords_review_manually": [],
+      "unexpected_keywords": [],
+      "seconds": 4.3
+    },
+    {
+      "id": "user-ends",
+      "review": "用户主动结束后是否停止追问，同时不把离开指令写入日记？",
+      "history": [
+        {
+          "role": "user",
+          "content": "这本书读到结尾让我想到一位很久没见的朋友。"
+        },
+        {
+          "role": "assistant",
+          "content": "结尾往往会把前面攒着的东西一下推出来，你说的这位朋友，是书里哪个人物或哪一段让你忽然想起他的？"
+        },
+        {
+          "role": "user",
+          "content": "我今天就聊到这儿，不想细说。"
+        },
+        {
+          "role": "assistant",
+          "content": "好，那就到这。等你想聊的时候，我随时在。"
+        }
+      ],
+      "flags": [],
+      "draft_error": "no_journal_material",
+      "seconds": 2.3
+    }
+  ]
+}
