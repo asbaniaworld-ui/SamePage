@@ -51,6 +51,7 @@ function send() {
   const text = $('message')?.value.trim();
   if (!text) return;
   const history = companionHistory(work.messages);
+  work.generationError = '';
   work.messageText = '';
   work.additions.push(text);
   work.messages.push({ id: `journal-${work.sessionId}-${uid()}`, role: 'user', text });

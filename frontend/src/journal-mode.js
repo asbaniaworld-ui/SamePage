@@ -4,53 +4,9 @@
   const originalEditorSources = global.editorSources;
   const originalShowDetail = global.showDetail;
 
-  function conversationTerms() {
-    return (work?.refQuery || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
-  }
-
-  function matchingConversations() {
-    const terms = conversationTerms();
-    return readingConversations.filter((conversation) => {
-      const haystack = [conversation.title, conversation.source?.title, ...conversation.messages.map((message) => message.content)].join(' ').toLowerCase();
-      return terms.every((term) => haystack.includes(term));
-    });
-  }
-
   function conversationPreview(conversation) {
     const firstUser = conversation.messages.find((message) => message.role === 'user');
     return firstUser?.content || conversation.messages[0]?.content || '';
-  }
-
-  function appendConversationMaterials() {
-    const list = $('material-list');
-    if (!list || !work) return;
-    const rows = matchingConversations();
-    const selected = new Set(work.selectedConversations || []);
-    const section = document.createElement('section');
-    section.className = 'conversation-materials';
-    section.innerHTML = `<div class="material-section-label"><b>阅读对话 · ${rows.length} 段</b><span class="demo-badge">演示对话</span></div>${rows.map((conversation) => `
-      <div class="note-choice conversation-choice">
-        <input type="checkbox" data-conversation-material="${esc(conversation.sessionId)}" aria-label="选择阅读对话 ${esc(conversation.title)}" ${selected.has(conversation.sessionId) ? 'checked' : ''}>
-        <div><small>${esc(new Date(conversation.startedAt).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }))} · ${conversation.messages.length} 条消息</small>
-        <p><b>${esc(conversation.title)}</b></p><small>${esc(conversationPreview(conversation))}</small>
-        <button class="plain" type="button" data-action="open-reading-conversation" data-session-id="${esc(conversation.sessionId)}">展开完整消息 ${icon('right')}</button></div>
-      </div>`).join('') || `<p class="muted" style="padding:12px 6px">${esc(readingConversationsError || '没有匹配的阅读对话。')}</p>`}`;
-    list.appendChild(section);
-    section.querySelectorAll('[data-conversation-material]').forEach((input) => {
-      input.onchange = () => {
-        const id = input.dataset.conversationMaterial;
-        work.selectedConversations = input.checked ? [...new Set([...(work.selectedConversations || []), id])] : (work.selectedConversations || []).filter((value) => value !== id);
-        updateMaterials();
-      };
-    });
-    const noteCount = selectedNotes().length;
-    const conversationCount = selectedReadingConversations().length;
-    $('material-count').textContent = work.choosing ? `已选择 ${noteCount} 条随记 · ${conversationCount} 段对话` : `已引用 ${noteCount} 条随记 · ${conversationCount} 段对话${work.pendingRefs.length ? ' · 待引用 ' + work.pendingRefs.length + ' 条' : ''}`;
-    const confirm = $('material-confirm');
-    if (confirm && work.choosing) confirm.disabled = !!work.activeReply || (!noteCount && !conversationCount);
-    document.querySelectorAll('[data-action="generate"]').forEach((button) => {
-      button.disabled = !!work.activeReply || !!work.generating || !hasJournalMaterial();
-    });
   }
 
   global.updateMaterials = function updateJournalMaterials() {
@@ -58,13 +14,16 @@
     $('material-list')?.querySelectorAll('[data-material]').forEach(input => {
       const note = data.notes.find(item => item.id === input.dataset.material);
       const detail = note && noteReadingDetail(note);
-      if (!detail) return;
+      if (detail?.kind !== 'conversation') return;
       const badge = document.createElement('small');
       badge.className = 'demo-badge';
-      badge.textContent = detail.kind === 'conversation' ? `含对话 · ${detail.messages.length} 条` : '句子评论';
+      badge.textContent = `含对话 · ${detail.messages.length} 条`;
       input.nextElementSibling?.prepend(badge);
     });
-    appendConversationMaterials();
+    const noteCount = selectedNotes().length;
+    $('material-count').textContent = work.choosing ? '已选 ' + noteCount + ' 条随记' : '已引用 ' + noteCount + ' 条随记' + (work.pendingRefs.length ? ' · 待引用 ' + work.pendingRefs.length + ' 条' : '');
+    const generate = document.querySelector('.conversation-head [data-action="generate"]');
+    if (generate) generate.disabled = !!work.activeReply || !!work.generating || !(hasJournalMaterial() || work.pendingRefs.length);
   };
 
   global.renderWork = function renderJournalWork() {
@@ -72,19 +31,9 @@
     const title = document.querySelector('.materials-top h2');
     if (title) title.textContent = '整理素材';
     const hint = document.querySelector('.materials-tools .muted');
-    if (hint) hint.textContent = '关键词可搜索随记和阅读对话';
+    hint?.remove();
     const button = document.querySelector('[data-action="generate"]');
     if (button) button.innerHTML = `${icon('spark')} ${work.generating ? '正在整理…' : work.draft === null ? '整理成日记' : '重新整理日记'}`;
-    const confirm = $('material-confirm');
-    if (work.choosing && confirm) {
-      const direct = document.createElement('button');
-      direct.type = 'button';
-      direct.className = 'secondary';
-      direct.dataset.action = 'generate';
-      direct.textContent = work.generating ? '正在整理…' : '直接整理日记';
-      direct.disabled = !hasJournalMaterial() || work.generating;
-      confirm.after(direct);
-    }
     if (work.generationError) {
       const composer = document.querySelector('.composer');
       composer.insertAdjacentHTML('afterbegin', `<div class="generation-error" role="alert">${esc(work.generationError)} <button class="plain" data-action="generate" type="button">重试</button></div>`);
@@ -118,10 +67,14 @@
 
   global.generateJournalDraft = async function generateJournal() {
     if (!work || work.activeReply || work.generating) return;
-    if (!hasJournalMaterial()) { toast('请先补充一句自己的想法，或选择一条素材。'); return; }
+    const pending = work.pendingRefs.filter(id => data.notes.some(note => note.id === id));
+    if (!(hasJournalMaterial() || pending.length)) { toast('请先补充一句自己的想法，或选择一条素材。'); return; }
     if (work.draft !== null && work.dirty && !confirm('重新整理会覆盖当前手动修改过的草稿，继续吗？')) return;
     const session = work;
+    session.selected = [...new Set([...session.selected, ...pending])];
+    session.pendingRefs = [];
     const transcript = journalTranscript();
+    const additionCount = session.additions.length;
     const notes = selectedNotes();
     const readings = selectedReadingConversations();
     const payload = { notes: journalNotes(), conversations: journalConversations(), transcript };
@@ -136,7 +89,7 @@
       const result = await response.json().catch(() => null);
       if (!response.ok) throw new Error(result?.message || '日记生成失败，可以重试。');
       if (!result || typeof result.title !== 'string' || !result.title.trim() || typeof result.body !== 'string' || !result.body.trim()) throw new Error('日记格式无效，可以重试。');
-      if (work !== session) return;
+      if (work !== session || session.additions.length !== additionCount) return;
       session.title = result.title.trim();
       session.draft = result.body.trim();
       session.draftSources = notes.map((note) => note.id);
@@ -154,7 +107,7 @@
       render();
       window.scrollTo(0, 0);
     } catch (error) {
-      if (work === session) {
+      if (work === session && session.additions.length === additionCount) {
         session.generationError = error instanceof TypeError ? '连接中断，原对话、素材和草稿均已保留。' : error.message;
         renderWork();
       }
@@ -213,7 +166,12 @@
       toast('日记已自动保存');
       return;
     }
-    work = null; view = 'library'; calendarOpen = true; filter = 'journal'; query = ''; calendarDate = journal.date; calendarMonth = journal.date.slice(0, 7); render(); window.scrollTo(0, 0); showDetail('journal', journal.id); showShareCard(journal.id);
+    work = null;
+    libraryJournalId = journal.id;
+    view = 'editor';
+    render();
+    window.scrollTo(0, 0);
+    showShareCard(journal.id);
   };
 
   function showReadingConversation(sessionId) {
