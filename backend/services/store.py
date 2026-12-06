@@ -123,21 +123,31 @@ def messages_for_content(user_id, content_id):
 
 def save_note(user_id, text, *, content_id="", content_url="", content_title="", source_message_id=None,
               record_mode="original", note_id=None, is_demo=False, entry_date="", entry_time="",
-              original_text=None, note_text=None):
+              original_text=None, note_text=None, highlight_id="", anchor_offset=None):
     created, today, clock = now_parts()
     note_id = note_id or "note_" + uuid.uuid4().hex[:10]
     original = original_text if original_text is not None else text
     polished = note_text if note_text is not None else original
+    linked = str(highlight_id or "")
+    if record_mode == "highlight" and not linked:
+        linked = "hl_" + uuid.uuid4().hex[:12]
+    if record_mode != "highlight":
+        linked = ""
+        anchor_offset = None
+    try:
+        anchor_offset = int(anchor_offset) if anchor_offset is not None and anchor_offset != "" else None
+    except (TypeError, ValueError):
+        anchor_offset = None
     with connect() as db:
         permission = db.execute("SELECT memory_permission FROM preferences WHERE user_id=?", (user_id,)).fetchone()[0]
         db.execute(
             """INSERT OR REPLACE INTO notes
             (note_id,user_id,content_id,source_message_ids,original_text,note_text,record_mode,memory_permission,
-             content_url,content_title,entry_date,entry_time,is_demo,created_at)
-            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+             content_url,content_title,entry_date,entry_time,is_demo,created_at,highlight_id,anchor_offset)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (note_id, user_id, content_id[:200], json.dumps([source_message_id] if source_message_id else [], ensure_ascii=False),
              original, polished, record_mode, permission, content_url[:1000], content_title[:300], entry_date or today,
-             entry_time or clock, int(bool(is_demo)), created),
+             entry_time or clock, int(bool(is_demo)), created, linked[:80], anchor_offset),
         )
     return note_id
 
@@ -146,6 +156,24 @@ def delete_note(user_id, note_id):
     with connect() as db:
         cursor = db.execute("DELETE FROM notes WHERE note_id=? AND user_id=?", (note_id, user_id))
         return cursor.rowcount > 0
+
+
+def delete_highlight_note(user_id, note_id):
+    """Delete one excerpt only when it was created from a highlight."""
+    with connect() as db:
+        row = db.execute(
+            "SELECT record_mode FROM notes WHERE note_id=? AND user_id=?",
+            (note_id, user_id),
+        ).fetchone()
+        if not row:
+            return "missing"
+        if row["record_mode"] != "highlight":
+            return "protected"
+        cursor = db.execute(
+            "DELETE FROM notes WHERE note_id=? AND user_id=? AND record_mode='highlight'",
+            (note_id, user_id),
+        )
+        return "deleted" if cursor.rowcount else "missing"
 
 
 def upsert_history(user_id, item):
@@ -390,6 +418,8 @@ def _note(row):
         "content_url": row["content_url"],
         "isDemo": bool(row["is_demo"]),
         "memory_permission": bool(row["memory_permission"]),
+        "highlight_id": row["highlight_id"] if "highlight_id" in row.keys() else "",
+        "anchor_offset": row["anchor_offset"] if "anchor_offset" in row.keys() else None,
     }
 
 

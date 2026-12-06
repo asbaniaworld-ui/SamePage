@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SamePage 书友",
-  "version": "0.1.0",
+  "version": "0.1.3",
   "description": "在知乎问题页和专栏页悬浮阅读书友，把当前页面和划线记到本机 SamePage。",
   "permissions": ["cookies", "storage"],
   "host_permissions": [

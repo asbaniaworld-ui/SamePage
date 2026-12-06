@@ -22,8 +22,12 @@
     });
     const noteCount = selectedNotes().length;
     $('material-count').textContent = work.choosing ? '已选 ' + noteCount + ' 条随记' : '已引用 ' + noteCount + ' 条随记' + (work.pendingRefs.length ? ' · 待引用 ' + work.pendingRefs.length + ' 条' : '');
-    const generate = document.querySelector('.composer-tools [data-action="generate"]');
-    if (generate) generate.disabled = !!work.activeReply || !!work.generating || !(hasJournalMaterial() || work.pendingRefs.length);
+    const generate = document.querySelector('.conversation-actions [data-action="generate"]');
+    if (generate) {
+      const ready = hasJournalMaterial() || work.pendingRefs.length || (work.messages || []).some((message) => message.role === 'user' && String(message.text || '').trim());
+      generate.disabled = !!work.activeReply || !!work.generating;
+      generate.title = ready ? '整理成日记草稿，确认后才会保存' : '请先选择素材，或先在对话里写下你的想法';
+    }
   };
 
   global.renderWork = function renderJournalWork() {
@@ -32,8 +36,8 @@
     if (title) title.textContent = '整理素材';
     const hint = document.querySelector('.materials-tools .muted');
     hint?.remove();
-    const button = document.querySelector('.composer-tools [data-action="generate"]');
-    if (button) button.innerHTML = `${icon('spark')} ${work.generating ? '正在整理…' : work.draft === null ? '整理成日记' : '重新整理日记'}`;
+    const button = document.querySelector('.conversation-actions [data-action="generate"]');
+    if (button) button.textContent = work.generating ? '正在整理…' : '整理成日记';
     if (work.generationError) {
       const composer = document.querySelector('.composer');
       composer.insertAdjacentHTML('afterbegin', `<div class="generation-error" role="alert">${esc(work.generationError)} <button class="plain" data-action="generate" type="button">重试</button></div>`);
@@ -68,7 +72,7 @@
   global.generateJournalDraft = async function generateJournal() {
     if (!work || work.activeReply || work.generating) return;
     const pending = work.pendingRefs.filter(id => data.notes.some(note => note.id === id));
-    if (!(hasJournalMaterial() || pending.length)) { toast('请先补充一句自己的想法，或选择一条素材。'); return; }
+    if (!(hasJournalMaterial() || pending.length)) { toast('请先选择素材，或先在对话里写下你的想法'); return; }
     if (work.draft !== null && work.dirty && !confirm('重新整理会覆盖当前手动修改过的草稿，继续吗？')) return;
     const session = work;
     session.selected = [...new Set([...session.selected, ...pending])];
@@ -103,6 +107,7 @@
       session.dirty = false;
       session.editorEntry = 'draft';
       session.messages.push({ role: 'interface', label: '日记整理', text: '草稿已经放在右侧。可以保存到日记库，或让书友改改。' });
+      document.dispatchEvent(new CustomEvent('samepage:space-journal-generated', { detail: { title: session.title } }));
     } catch (error) {
       if (work === session && session.additions.length === additionCount) {
         session.generationError = error instanceof TypeError ? '连接中断，原对话、素材和草稿均已保留。' : error.message;

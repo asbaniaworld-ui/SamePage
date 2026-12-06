@@ -140,15 +140,21 @@ class Handler(BaseHTTPRequestHandler):
             if not text:
                 self.send_json({"error": "没有可保存的内容"}, 400)
                 return
+            record_mode = data.get("record_mode") or "original"
+            highlight_id = str(data.get("highlight_id") or "").strip()
+            anchor_offset = data.get("anchor_offset")
             note_id = store.save_note(
                 user_id, text, content_id=str(data.get("article") or data.get("content_id") or ""),
                 content_url=str(data.get("content_url") or data.get("url") or ""),
                 content_title=str(data.get("content_title") or data.get("title") or ""),
-                source_message_id=data.get("source_message_id"), record_mode=data.get("record_mode") or "original",
+                source_message_id=data.get("source_message_id"), record_mode=record_mode,
                 note_id=data.get("id") or data.get("note_id"), is_demo=bool(data.get("isDemo") or data.get("is_demo")),
                 entry_date=str(data.get("date") or ""), entry_time=str(data.get("time") or ""),
+                highlight_id=highlight_id, anchor_offset=anchor_offset,
             )
-            self.send_json({"ok": True, "note_id": note_id, "note_text": text})
+            saved = store.library(user_id)["notes"]
+            linked = next((item for item in saved if item["id"] == note_id), {})
+            self.send_json({"ok": True, "note_id": note_id, "note_text": text, "highlight_id": linked.get("highlight_id") or "", "anchor_offset": linked.get("anchor_offset")})
             return
         if path == "/api/history":
             if not str(data.get("title") or "").strip():
@@ -266,6 +272,15 @@ class Handler(BaseHTTPRequestHandler):
         user_id = self.current_user()
         if path == "/api/demo":
             self.send_json(store.clear_demo(user_id))
+            return
+        if path.startswith("/api/highlights/"):
+            result = store.delete_highlight_note(user_id, path.rsplit("/", 1)[-1])
+            if result == "deleted":
+                self.send_json({"ok": True, "deleted": True})
+            elif result == "protected":
+                self.send_json({"ok": False, "deleted": False, "message": "这不是高亮生成的摘录，已保留。"}, 409)
+            else:
+                self.send_json({"ok": False, "deleted": False, "message": "没有找到对应摘录。"}, 404)
             return
         if path.startswith("/api/notes/"):
             self.send_json({"ok": True, "deleted": store.delete_note(user_id, path.rsplit("/", 1)[-1])})

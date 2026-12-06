@@ -26,6 +26,8 @@
 .sp-tour-cursor svg{display:block;width:100%;height:100%}
 @keyframes sp-tour-arrive{from{opacity:0;transform:translateY(7px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes sp-tour-point{0%,100%{transform:translate(0,0)}50%{transform:translate(3px,5px)}}
+.nav.sp-tour-target,.brand.sp-tour-target,#hero-start.sp-tour-target,[data-action="generate"].sp-tour-target,[data-action="mode-note"].sp-tour-target,[data-action="confirm-selection"].sp-tour-target,[data-action="send"].sp-tour-target,[data-action="save"].sp-tour-target,[data-action="toggle-source"].sp-tour-target,[data-action="preview-excerpt"].sp-tour-target,.sp-space-link.sp-tour-target{position:relative;z-index:7200!important}
 @media(max-width:860px){body:has(.post-title) .sp-tour-launcher{bottom:88px}}
+body:has(.layout) .sp-tour-launcher{left:20px;bottom:22px}
 @media(max-width:560px){.sp-tour-card{padding:14px 14px 12px}.sp-tour-copy{font-size:12px}.sp-tour-launcher{left:12px;bottom:18px;min-height:42px;padding-inline:12px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.sp-tour-card,.sp-tour-cursor,.sp-tour-launcher{animation:none!important;transition:none!important;scroll-behavior:auto!important}.sp-tour-launcher:hover,.sp-tour-launcher:active{transform:none}}

@@ -18,6 +18,8 @@ def init_db():
         _ensure_column(db, "notes", "entry_date", "TEXT DEFAULT ''")
         _ensure_column(db, "notes", "entry_time", "TEXT DEFAULT ''")
         _ensure_column(db, "notes", "is_demo", "INTEGER DEFAULT 0")
+        _ensure_column(db, "notes", "highlight_id", "TEXT DEFAULT ''")
+        _ensure_column(db, "notes", "anchor_offset", "INTEGER")
         _ensure_column(db, "journals", "memory_permission", "INTEGER DEFAULT 0")
     if not os.getenv("APP_SESSION_SECRET") and not secret_path().exists():
         secret_path().write_text(secrets.token_urlsafe(48), encoding="utf-8")

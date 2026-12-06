@@ -187,10 +187,7 @@
     updateTabs();
     if (tab === 'chat') renderChat();
     if (tab === 'history') renderHistory();
-    if (tab === 'journal') {
-      if (hasArticle) renderJournalGate();
-      else renderJournal();
-    }
+    if (tab === 'journal') renderJournal();
     guideEvent('tab-change', { tab });
   }
 
@@ -246,6 +243,7 @@
       },
       selectedText: state.selection || '',
       paragraph: state.paragraph,
+      highlights: readHighlights(),
       restoreCompanion: false,
     };
     try { sessionStorage.setItem('samepage-handoff', JSON.stringify(handoff)); } catch { /* Navigation still opens the workspace. */ }
@@ -340,20 +338,50 @@
       highlighter.setAttribute('aria-pressed', String(highlighterActive));
       highlighter.setAttribute('aria-label', highlighterActive ? '关闭荧光笔，停止标记文字' : '开启荧光笔，在文章中逐段选择并高亮文字');
       highlighter.classList.toggle('is-active', highlighterActive);
-      toast(highlighterActive ? '选中文字后，点击旁边的「标记」' : '标记按钮已关闭');
+      toast(highlighterActive ? '选中文字后，点击旁边的「高亮并记下」' : '已关闭荧光笔提示');
       if (highlighterActive) closePanel();
     });
       highlighter.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 16.7 4.3 4.3h2.1l9.7-9.7-6.4-6.4L3 14.6v2.1Zm2.1-1.2 7.7-7.7 3.6 3.6-7.7 7.7H8.1l-3-3v-.6ZM15 3.8l1.4-1.4 6.4 6.4-1.4 1.4L15 3.8ZM3 22h18v-1.8H3V22Z"/></svg><span>荧光笔</span>';
     highlighter.setAttribute('aria-label', '开启荧光笔，在文章中逐段选择并高亮文字');
     highlighter.setAttribute('aria-pressed', String(highlighterActive));
     highlighter.classList.toggle('is-active', highlighterActive);
-    const clearHighlights = button('清除高亮', 'sp-tool-button sp-clear-highlights', () => {
+    const clearHighlights = button('清除高亮', 'sp-tool-button sp-clear-highlights', async () => {
       if (!bodyNode) return toast('先打开一篇文章');
       const marks = [...bodyNode.querySelectorAll('mark.sp-reader-highlight')];
       if (!marks.length) return toast('当前文章没有黄色高亮');
-      marks.forEach((mark) => mark.replaceWith(document.createTextNode(mark.textContent || '')));
+      const groups = new Map();
+      const loose = [];
+      marks.forEach((mark) => {
+        const id = mark.dataset.noteId;
+        if (!id) loose.push(mark);
+        else {
+          const group = groups.get(id) || [];
+          group.push(mark);
+          groups.set(id, group);
+        }
+      });
+      const removed = new Set();
+      let failed = 0;
+      for (const [id, group] of groups) {
+        try {
+          const data = await request(`/api/highlights/${encodeURIComponent(id)}`, { method: 'DELETE' });
+          if (!data.deleted) { failed += 1; continue; }
+          group.forEach(unwrapMark);
+          removed.add(id);
+        } catch (error) {
+          if (String(error.message || '').includes('没有找到')) {
+            group.forEach(unwrapMark);
+            removed.add(id);
+          } else failed += 1;
+        }
+      }
+      loose.forEach(unwrapMark);
       bodyNode.normalize();
-      toast('已清除当前文章的黄色高亮');
+      const kept = readHighlights().filter((item) => item && typeof item === 'object' && item.noteId && !removed.has(item.noteId));
+      try { sessionStorage.setItem(highlightKey, JSON.stringify(kept)); } catch { /* The remaining marks stay on the page. */ }
+      if (failed) toast('有摘录没有删除，对应高亮仍留在原文上');
+      else if (loose.length) toast(groups.size ? '已删除关联摘录。没有编号的旧高亮只去掉了颜色' : '这些高亮没有关联摘录，只去掉了颜色');
+      else toast('已清除高亮，对应摘录也已删除');
     });
     clearHighlights.setAttribute('aria-label', '清除当前文章的所有黄色高亮');
     clearHighlights.title = '取消当前文章中所有已选文字的高亮';
@@ -466,7 +494,7 @@
           });
         } else {
           const branch = el('article', 'sp-thought-bubble');
-          branch.append(el('span', 'sp-thought-date', '原文标记'), el('p', '', '还没有标出的句子。在文章里选中文字，点「标记」。'));
+          branch.append(el('span', 'sp-thought-date', '原文标记'), el('p', '', '还没有标出的句子。在文章里选中文字，点「高亮并记下」。'));
           branches.append(branch);
         }
         map.append(rootNode, branches); card.append(map);
@@ -687,24 +715,6 @@
     guideEvent('journal-editor-opened', { id: journal.id });
   }
 
-  function renderJournalGate() {
-    const card = el('div', 'sp-diary-gate');
-    const title = el('b', '', '今天的随记可以交给书友');
-    const copy = el('p', '', '让书友陪你把它们理成一篇日记。');
-    card.append(title, copy, button('和书友整理今天', 'sp-primary', () => openJournalWorkspace()));
-    body.replaceChildren(card);
-    loadLibrary().then((library) => {
-      const today = new Date();
-      const key = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-      const notes = library.notes || [];
-      const todayCount = notes.filter((item) => item.date === key).length;
-      const articleCount = notes.filter((item) => item.article === articleId).length;
-      const count = todayCount || articleCount;
-      title.textContent = todayCount ? `今天有 ${todayCount} 条随记` : (articleCount ? `这篇阅读有 ${articleCount} 条随记` : '今天还没有随记');
-      copy.textContent = count ? '让书友陪你把它们理成一篇日记。' : '也可以先和书友聊聊今天，再写成一篇日记。';
-    }).catch(() => {});
-  }
-
   async function renderJournal() {
     state.tab = 'journal'; updateTabs();
     const list = listShell('日记', '搜索随记或日记', renderJournal);
@@ -718,7 +728,11 @@
       guideEvent('journal-selection', { count: shouldSelect ? checks.length : 0 });
     });
     selectAll.disabled = true;
-    body.querySelector('.sp-list-title-row')?.append(selectAll);
+    const titleRow = body.querySelector('.sp-list-title-row');
+    if (titleRow) {
+      if (hasArticle) titleRow.append(button('去日记库整理', 'sp-secondary', () => openJournalWorkspace()));
+      titleRow.append(selectAll);
+    }
     list.append(el('div', 'sp-empty', '正在读取记录…'));
     try {
       const library = await loadLibrary();
@@ -778,7 +792,7 @@
         copy.append(button('编辑随记', 'sp-note-action', () => editNote(item)));
         card.append(check, copy); list.append(card);
       });
-      if (hasArticle && !currentNotes.length) list.append(el('div', 'sp-empty', '这次阅读还没有可整理的高亮。在原文里选中文字，点「标记」。'));
+      if (hasArticle && !currentNotes.length) list.append(el('div', 'sp-empty', '这次阅读还没有可整理的高亮。在原文里选中文字，点「高亮并记下」。'));
       else if (!journals.length && !notes.length) list.append(el('div', 'sp-empty', query ? '没有匹配的记录。' : '在对话里点击“记下来”，随记会出现在这里。'));
       const generate = el('div', 'sp-generate');
       generate.append(el('span', '', '选择随记后生成草稿，确认后才保存'));
@@ -905,16 +919,56 @@
   const highlightKey = `samepage-highlights-${articleId}`;
   const highlighted = new Set();
   let pendingRange = null;
-  const markButton = button('标记', 'sp-mark-selection', () => applyMark());
+  const markButton = button('高亮并记下', 'sp-mark-selection', () => applyMark());
   markButton.hidden = true;
+  markButton.setAttribute('aria-label', '把选中原文涂黄高亮，并记入本次随记');
   document.body.append(markButton);
 
   function readHighlights() {
     try { return JSON.parse(sessionStorage.getItem(highlightKey) || '[]'); } catch { return []; }
   }
+  function unwrapMark(mark) {
+    const text = mark.textContent || '';
+    mark.replaceWith(document.createTextNode(text));
+  }
+  function textOffset(root, range) {
+    const before = document.createRange();
+    before.selectNodeContents(root);
+    before.setEnd(range.startContainer, range.startOffset);
+    return before.toString().length;
+  }
+  function rangeFromOffset(root, offset, length) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let seen = 0;
+    let startNode = null;
+    let startAt = 0;
+    let node;
+    while ((node = walker.nextNode())) {
+      const next = seen + node.textContent.length;
+      if (!startNode && offset >= seen && offset < next) {
+        startNode = node;
+        startAt = offset - seen;
+      }
+      if (startNode && offset + length <= next) {
+        const range = document.createRange();
+        range.setStart(startNode, startAt);
+        range.setEnd(node, offset + length - seen);
+        return range;
+      }
+      seen = next;
+    }
+    return null;
+  }
+  function tagMarks(marks, link) {
+    marks.forEach((mark) => {
+      if (link?.noteId) mark.dataset.noteId = link.noteId;
+      if (link?.highlightId) mark.dataset.highlightId = link.highlightId;
+    });
+  }
   function wrapRange(range) {
     const walker = document.createTreeWalker(bodyNode, NodeFilter.SHOW_TEXT);
     const segments = [];
+    const created = [];
     let node;
     while ((node = walker.nextNode())) {
       if (!node.parentElement || node.parentElement.closest('mark.sp-reader-highlight') || !range.intersectsNode(node)) continue;
@@ -931,41 +985,52 @@
       mark.setAttribute('data-samepage-highlight', 'true');
       markedText.parentNode.insertBefore(mark, markedText);
       mark.append(markedText);
+      created.push(mark);
     });
-    return segments.length > 0;
+    return created;
   }
   function restoreHighlights() {
-    readHighlights().forEach((text) => {
+    readHighlights().forEach((item) => {
+      const entry = typeof item === 'string' ? { text: item } : item;
+      const text = entry?.text;
       if (!text) return;
-      const walker = document.createTreeWalker(bodyNode, NodeFilter.SHOW_TEXT);
-      let node;
-      while ((node = walker.nextNode())) {
-        if (node.parentElement?.closest('mark.sp-reader-highlight')) continue;
-        const index = node.textContent.indexOf(text);
-        if (index < 0) continue;
-        const range = document.createRange();
-        range.setStart(node, index);
-        range.setEnd(node, index + text.length);
-        wrapRange(range);
-        highlighted.add(text);
-        break;
+      if (entry.noteId && bodyNode.querySelector(`mark[data-note-id="${entry.noteId}"]`)) return;
+      let range = Number.isInteger(entry.offset) ? rangeFromOffset(bodyNode, entry.offset, text.length) : null;
+      if (!range || range.toString() !== text) {
+        const flat = bodyNode.textContent || '';
+        let from = 0;
+        range = null;
+        while (from <= flat.length) {
+          const at = flat.indexOf(text, from);
+          if (at < 0) break;
+          const candidate = rangeFromOffset(bodyNode, at, text.length);
+          const taken = candidate && [...bodyNode.querySelectorAll('mark.sp-reader-highlight')].some((mark) => candidate.intersectsNode(mark));
+          if (candidate && !taken) { range = candidate; break; }
+          from = at + 1;
+        }
       }
+      if (!range) return;
+      tagMarks(wrapRange(range), { noteId: entry.noteId || '', highlightId: entry.highlightId || '' });
     });
   }
   function placeMarkButton(range) {
     const rect = range.getBoundingClientRect();
     markButton.hidden = false;
-    markButton.style.left = `${Math.min(window.innerWidth - 76, Math.max(8, rect.left))}px`;
+    const width = Math.max(108, markButton.offsetWidth || 108);
+    markButton.style.left = `${Math.min(window.innerWidth - width - 8, Math.max(8, rect.left))}px`;
     markButton.style.top = `${Math.max(8, rect.top - 40)}px`;
   }
   async function applyMark() {
-    const text = pendingRange?.toString().trim().slice(0, 3000) || state.selection;
-    if (!text || !pendingRange) return;
-    wrapRange(pendingRange);
-    try {
-      const saved = readHighlights();
-      if (!saved.includes(text)) sessionStorage.setItem(highlightKey, JSON.stringify([...saved, text].slice(-40)));
-    } catch { /* Highlight still stays on the page. */ }
+    const range = pendingRange?.cloneRange();
+    const text = range?.toString().replace(/\s+/g, ' ').trim().slice(0, 3000) || '';
+    if (!text || !range) return;
+    if ([...bodyNode.querySelectorAll('mark.sp-reader-highlight')].some((mark) => range.intersectsNode(mark))) {
+      toast('这处文字已经标过了');
+      return;
+    }
+    const offset = textOffset(bodyNode, range);
+    const created = wrapRange(range);
+    if (!created.length) return;
     state.selection = text;
     markButton.hidden = true;
     window.getSelection()?.removeAllRanges();
@@ -977,17 +1042,22 @@
       const context = body.querySelector('.sp-context');
       if (context) context.innerHTML = `<strong>已选中第 ${state.paragraph || '—'} 段</strong> · ${text.slice(0, 42)}`;
     }
-    if (!highlighted.has(text)) {
-      highlighted.add(text);
-      try {
-        await request('/api/notes', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text, content_id: article.content_id, article: article.id, content_title: article.title, content_url: article.url, record_mode: 'highlight', is_demo: true }),
-        });
-        toast('已在原文标出，并记入本次随记');
-        guideEvent('note-saved', { role: 'highlight', content_id: article.content_id });
-      } catch (error) { toast(error.message); }
-    } else toast('这句已经标过了');
+    try {
+      const saved = await request('/api/notes', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, content_id: article.content_id, article: article.id, content_title: article.title, content_url: article.url, record_mode: 'highlight', is_demo: true, anchor_offset: offset }),
+      });
+      tagMarks(created, { noteId: saved.note_id, highlightId: saved.highlight_id });
+      const stored = readHighlights().filter((item) => !(item && item.noteId === saved.note_id));
+      stored.push({ noteId: saved.note_id, highlightId: saved.highlight_id || '', text, offset });
+      sessionStorage.setItem(highlightKey, JSON.stringify(stored.slice(-40)));
+      toast('已在原文标出，并记入本次随记');
+      guideEvent('note-saved', { role: 'highlight', content_id: article.content_id });
+    } catch (error) {
+      created.forEach(unwrapMark);
+      bodyNode.normalize();
+      toast(error.message || '摘录没有保存，高亮已撤下');
+    }
     guideEvent('highlight-marked', { length: text.length });
   }
 
@@ -1027,7 +1097,7 @@
       state.selection = savedCompanion.selection || '';
       state.paragraph = savedCompanion.paragraph ?? null;
       if (savedCompanion.session) state.session = savedCompanion.session;
-    } else addMessage('assistant', `我们现在一起看《${article.title}》。选中一句话，点「标记」，原文会留下高亮。`);
+    } else addMessage('assistant', `我们现在一起看《${article.title}》。选中一句话，点「高亮并记下」，原文会涂黄并记入随记。`);
     request('/api/history', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...article, isDemo: true }) })
       .then((data) => { if (data.ok !== true) toast('浏览记录未能保存，可以刷新重试。'); })
       .catch(() => toast('浏览记录未能保存，可以刷新重试。'));
@@ -1110,6 +1180,10 @@
   }
 
   const arrival = readJson('samepage-handoff');
+  if (hasArticle && arrival?.articleId === articleId && Array.isArray(arrival.highlights) && arrival.highlights.length && !readHighlights().length) {
+    try { sessionStorage.setItem(highlightKey, JSON.stringify(arrival.highlights)); } catch { /* Existing page marks remain. */ }
+    restoreHighlights();
+  }
   if (hasArticle && arrival?.restoreCompanion && arrival.articleId === articleId) {
     resetExpandedPanel(arrival.companionPanelState);
     if (arrival.selectedText) state.selection = arrival.selectedText;

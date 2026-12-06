@@ -3,6 +3,7 @@
   window.__samepageZhihu = true;
 
   const HOST_ID = "samepage-zhihu-host";
+  const LOCAL_ORIGIN = "http://127.0.0.1:4181";
   const TITLE_SELECTOR = ".QuestionHeader-title, .QuestionPage > div > h1, .Post-Title";
   const POST_BODY_SELECTOR = ".Post-RichText, .Post-RichTextContainer .RichText";
   const WINDOW_GUTTER = 8;
@@ -16,6 +17,7 @@
     messages: [],
     session: "",
     sending: false,
+    tab: "chat",
   };
   const highlights = typeof Highlight === "function" ? new Highlight() : null;
   const markedRanges = new Map();
@@ -30,31 +32,47 @@
       * { box-sizing: border-box; }
       button, textarea { font: inherit; color: inherit; }
       button { cursor: pointer; border: 0; background: none; }
-      .layer { position: fixed; inset: 0; z-index: 2147483646; pointer-events: none; }
+      .layer { position: fixed; inset: 0; z-index: 2147483645; pointer-events: none; }
       .launcher, .panel, .mark, .toast { pointer-events: auto; }
+      /* Sit left of Zhihu 看山 FAB (~56–72px wide with Hi badge); soft white chip */
       .launcher {
-        position: fixed; right: 20px; bottom: 22px; width: 58px; height: 58px; border-radius: 50%;
-        display: grid; place-items: center; background: linear-gradient(135deg, #0d54bd, #1772f6);
-        color: #fff; box-shadow: 0 16px 40px rgba(23,114,246,.34);
+        position: fixed; right: 120px; bottom: 28px; width: 52px; height: 52px; border-radius: 50%;
+        display: grid; place-items: center;
+        background: #fff; color: #056de8;
+        border: 1px solid rgba(18, 18, 18, .06);
+        box-shadow: 0 6px 24px rgba(18, 18, 18, .10), 0 1px 4px rgba(18, 18, 18, .04);
         cursor: grab; touch-action: none; user-select: none;
+        transition: transform .18s ease, box-shadow .18s ease;
       }
-      .launcher b { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #0d54bd; font-size: 18px; }
+      .launcher:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(18, 18, 18, .14), 0 2px 6px rgba(18, 18, 18, .06); }
+      .launcher b {
+        width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+        background: #056de8; color: #fff; font: 700 16px/1 "PingFang SC", "Segoe UI", sans-serif;
+        letter-spacing: -.02em;
+      }
       .launcher[hidden], .panel[hidden], .mark[hidden], .toast[hidden] { display: none; }
       .panel {
-        --companion-blue: #0666ed;
-        --companion-soft-blue: #edf4ff;
-        --companion-bubble: #f1f3f5;
-        --companion-text: #191b1f;
-        --companion-muted: #647187;
-        --companion-line: #e2e7ef;
+        --companion-blue: #056de8;
+        --companion-blue-press: #0456c4;
+        --companion-soft-blue: #eef5ff;
+        --companion-bubble: #f6f6f6;
+        --companion-text: #121212;
+        --companion-muted: #8590a6;
+        --companion-line: #ebebeb;
         --companion-white: #fff;
-        position: fixed; right: 18px; bottom: 18px; width: min(358px, calc(100vw - 24px)); height: min(700px, 76dvh);
-        display: flex; flex-direction: column; overflow: hidden; container-type: inline-size; border: 1px solid rgba(23,114,246,.15);
-        border-radius: 21px; background: var(--companion-white); color: var(--companion-text); box-shadow: 0 18px 55px rgba(20,41,74,.17);
-        font: 14px/1.55 "PingFang SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+        --companion-page: #f6f6f6;
+        position: fixed; right: 24px; bottom: 96px; width: min(360px, calc(100vw - 32px)); height: min(640px, 72dvh);
+        display: flex; flex-direction: column; overflow: hidden; container-type: inline-size;
+        border: 0;
+        border-radius: 16px; background: var(--companion-white); color: var(--companion-text);
+        box-shadow: 0 16px 48px rgba(18, 18, 18, .14), 0 2px 12px rgba(18, 18, 18, .06);
+        font: 14px/1.55 "PingFang SC", "Helvetica Neue", "Segoe UI", "Microsoft YaHei", sans-serif;
       }
       header {
-        display: flex; align-items: center; gap: 10px; padding: 14px 16px 12px;
+        display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px;
+        padding: 10px 12px 10px 14px;
+        border-bottom: 1px solid var(--companion-line);
+        background: var(--companion-white);
         cursor: grab; touch-action: none; user-select: none;
       }
       .launcher.dragging, header.dragging { cursor: grabbing; }
@@ -63,27 +81,59 @@
         display: grid; place-items: start; padding: 6px; cursor: nwse-resize; touch-action: none;
       }
       .resize-grip::before {
-        content: ""; width: 10px; height: 10px; border: solid #547190; border-width: 2px 0 0 2px;
-        border-radius: 3px 0 0; opacity: .78;
+        content: ""; width: 10px; height: 10px; border: solid #c0c5ce; border-width: 2px 0 0 2px;
+        border-radius: 3px 0 0; opacity: .75;
       }
       .resize-grip:hover::before, .resize-grip.dragging::before { border-color: var(--companion-blue); opacity: 1; }
-      .badge { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--companion-blue); color: var(--companion-white); font-weight: 700; }
-      .title { min-width: max-content; flex: 1; font-size: 15px; font-weight: 600; }
-      .header-actions { display: flex; align-items: center; flex: none; gap: 10px; }
-      .library { display: grid; place-items: center; height: 28px; padding: 0 12px; border: none; border-radius: 999px; background-color: var(--companion-soft-blue); color: var(--companion-blue); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color .2s, color .2s; }
-      .library:hover, .library:focus-visible { background-color: var(--companion-blue); color: var(--companion-white); }
-      .library .label-short { display: none; }
-      @container (width < 320px) {
-        .library .label-wide { display: none; }
-        .library .label-short { display: inline; }
+      .badge {
+        flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+        background: var(--companion-blue); color: var(--companion-white); font-weight: 700; font-size: 13px;
       }
-      .icon { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border-radius: 8px; color: #596273; font-size: 16px; line-height: 1; }
-      .icon:hover { background: #f1f4f8; }
-      .messages { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 16px; padding: 8px 16px; }
-      .msg { max-width: 86%; align-self: flex-start; }
+      .title { min-width: 0; font-size: 15px; font-weight: 600; color: var(--companion-text); letter-spacing: .02em; text-align: center; }
+      .header-actions { display: flex; align-items: center; flex: none; gap: 6px; }
+      .icon { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border-radius: 50%; color: #646464; font-size: 18px; line-height: 1; }
+      .icon:hover { background: var(--companion-page); color: var(--companion-text); }
+      .tabs {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 8px 12px 0;
+        background: var(--companion-white); border-bottom: 1px solid var(--companion-line);
+      }
+      .tab {
+        height: 34px; border-radius: 10px 10px 0 0; color: var(--companion-muted); font-size: 13px; font-weight: 600;
+      }
+      .tab.on { color: var(--companion-blue); background: var(--companion-soft-blue); }
+      .tab:hover { color: var(--companion-text); }
+      .panel-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+      .messages, .shelf {
+        flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px;
+        padding: 14px 16px 12px; background: var(--companion-white);
+      }
+      .shelf[hidden], .messages[hidden], form[hidden] { display: none; }
+      .jump-bar {
+        display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 12px; background: var(--companion-white);
+      }
+      .jump {
+        height: 30px; padding: 0 12px; border-radius: 999px; background: var(--companion-soft-blue);
+        color: var(--companion-blue); font-size: 12px; font-weight: 600;
+      }
+      .jump:hover { background: var(--companion-blue); color: #fff; }
+      .jump.primary { background: var(--companion-blue); color: #fff; }
+      .jump.primary:hover { background: var(--companion-blue-press); }
+      .shelf-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+      .shelf-head b { font-size: 14px; }
+      .shelf-head span { color: var(--companion-muted); font-size: 12px; }
+      .shelf-card {
+        padding: 12px; border: 1px solid var(--companion-line); border-radius: 12px; background: var(--companion-page);
+      }
+      .shelf-card strong { display: block; font-size: 13px; line-height: 1.45; color: var(--companion-text); }
+      .shelf-card p { margin: 6px 0 0; color: var(--companion-muted); font-size: 12px; line-height: 1.5; }
+      .shelf-empty { color: var(--companion-muted); font-size: 13px; line-height: 1.6; padding: 18px 4px; }
+      .msg { max-width: 88%; align-self: flex-start; }
       .msg.user { align-self: flex-end; }
-      .bubble { padding: 10px 14px; border-radius: 18px 18px 18px 6px; background: var(--companion-bubble); font-size: 14px; line-height: 1.65; white-space: pre-wrap; text-wrap: balance; overflow-wrap: anywhere; }
-      .msg.user .bubble { background: var(--companion-blue); color: var(--companion-white); }
+      .bubble {
+        padding: 10px 14px; border-radius: 14px 14px 14px 4px; background: var(--companion-bubble);
+        color: var(--companion-text); font-size: 14px; line-height: 1.65; white-space: pre-wrap; text-wrap: balance; overflow-wrap: anywhere;
+      }
+      .msg.user .bubble { background: var(--companion-blue); color: var(--companion-white); border-radius: 14px 14px 4px 14px; }
       .save { display: block; height: 26px; padding: 0 10px; margin-top: 6px; border-radius: 999px; background: var(--companion-soft-blue); color: var(--companion-blue); font-size: 12px; }
       .save:disabled { background: transparent; color: var(--companion-muted); cursor: default; }
       .context { position: relative; display: flex; align-items: center; gap: 6px; margin-bottom: 8px; padding: 8px 12px; background: var(--companion-soft-blue); border-radius: 12px; color: var(--companion-text); font-size: 12px; }
@@ -91,21 +141,25 @@
       .context[hidden] { display: none; }
       .context strong { flex: none; margin-inline-start: 9px; color: var(--companion-blue); }
       .context span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      form { padding: 8px 16px 14px; }
-      .compose-box { min-height: 44px; padding: 6px 6px 6px 16px; border: 1px solid var(--companion-line); border-radius: 22px; background: var(--companion-white); }
-      .compose-box:focus-within { border-color: var(--companion-blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--companion-blue) 12%, transparent); }
-      textarea { width: 100%; min-width: 0; height: 32px; resize: none; border: 0; border-radius: 6px; padding: 5px 0 4px; background: transparent; outline: none; font-size: 14px; }
+      form { padding: 8px 14px 14px; border-top: 0; background: var(--companion-white); }
+      .compose-box {
+        min-height: 44px; padding: 6px 6px 6px 14px; border: 1px solid var(--companion-line);
+        border-radius: 22px; background: var(--companion-page);
+      }
+      .compose-box:focus-within { background: var(--companion-white); border-color: #c5d8f5; box-shadow: 0 0 0 3px rgba(5, 109, 232, .10); }
+      textarea { width: 100%; min-width: 0; height: 32px; resize: none; border: 0; border-radius: 6px; padding: 5px 0 4px; background: transparent; outline: none; font-size: 14px; color: var(--companion-text); }
       textarea::placeholder { color: var(--companion-muted); }
       .composer { display: flex; align-items: flex-end; gap: 6px; }
       .compose-hint { display: block; margin-top: 6px; padding-inline-end: 8px; text-align: right; color: var(--companion-muted); font-size: 12px; }
-      .send { display: grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0; border-radius: 50%; background-color: var(--companion-blue); color: var(--companion-white); transition: background-color .2s; }
+      .send { display: grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0; border-radius: 50%; background-color: var(--companion-blue); color: var(--companion-white); transition: background-color .16s, opacity .16s; }
+      .send:hover:not(:disabled) { background-color: var(--companion-blue-press); }
       .send svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-      .send:disabled { cursor: default; }
-      .library:focus-visible, .panel button:focus-visible { outline: 2px solid var(--companion-blue); outline-offset: 2px; }
-      .mark:focus-visible { outline: 2px solid #1762c8; outline-offset: 2px; }
-      .mark { position: fixed; z-index: 1; height: 32px; padding: 0 12px; border-radius: 999px; background: #1772f6; color: #fff; font-size: 13px; font-weight: 650; box-shadow: 0 8px 20px rgba(23,114,246,.32); }
-      .mark:hover { background: #0d55bd; }
-      .toast { position: fixed; right: 24px; bottom: 92px; padding: 10px 14px; border-radius: 8px; background: #20242a; color: #fff; font-size: 13px; }
+      .send:disabled { background-color: #d3d6de; color: #fff; opacity: 1; cursor: default; }
+      .panel button:focus-visible, .jump:focus-visible, .tab:focus-visible { outline: 2px solid rgba(5, 109, 232, .45); outline-offset: 2px; }
+      .mark:focus-visible { outline: 2px solid rgba(5, 109, 232, .45); outline-offset: 2px; }
+      .mark { position: fixed; z-index: 1; height: 32px; padding: 0 12px; border-radius: 999px; background: #056de8; color: #fff; font-size: 13px; font-weight: 650; box-shadow: 0 8px 20px rgba(5, 109, 232, .28); }
+      .mark:hover { background: #0456c4; }
+      .toast { position: fixed; right: 96px; bottom: 96px; padding: 10px 14px; border-radius: 10px; background: rgba(18, 18, 18, .92); color: #fff; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
     </style>
     <div class="layer">
       <button class="launcher" type="button" aria-label="打开书友" title="点击打开书友，拖动调整位置"><b>S</b></button>
@@ -115,21 +169,33 @@
           <div class="badge">S</div>
           <b class="title">书友</b>
           <div class="header-actions">
-            <a class="library" href="http://127.0.0.1:4181/library?view=library" target="_blank" rel="noopener noreferrer" aria-label="去整理日记"><span class="label-wide">去整理日记</span><span class="label-short">日记</span></a>
             <button class="icon close" type="button" aria-label="关闭书友">×</button>
           </div>
         </header>
-        <div class="messages"></div>
-        <form>
-          <div class="context" hidden><strong>已选中</strong><span></span></div>
-          <div class="compose-box">
-            <div class="composer">
-              <textarea aria-label="给书友发送消息" placeholder="说说你读到这里的感觉…"></textarea>
-              <button class="send" type="submit" aria-label="发送" title="发送" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3m-4 4 4-4 4 4"/></svg></button>
-            </div>
+        <nav class="tabs" aria-label="书友功能">
+          <button class="tab on" type="button" data-tab="chat">即聊即记</button>
+          <button class="tab" type="button" data-tab="history">浏览</button>
+          <button class="tab" type="button" data-tab="journal">日记</button>
+        </nav>
+        <div class="panel-main">
+          <div class="messages"></div>
+          <div class="shelf" hidden></div>
+          <div class="jump-bar">
+            <button class="jump primary" type="button" data-jump="arrange">去整理日记</button>
+            <button class="jump" type="button" data-jump="space">书友空间</button>
+            <button class="jump" type="button" data-jump="tour">完整引导</button>
           </div>
-          <span class="compose-hint">Enter 发送</span>
-        </form>
+          <form>
+            <div class="context" hidden><strong>已选中</strong><span></span></div>
+            <div class="compose-box">
+              <div class="composer">
+                <textarea aria-label="给书友发送消息" placeholder="说说你读到这里的感觉…"></textarea>
+                <button class="send" type="submit" aria-label="发送" title="发送" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3m-4 4 4-4 4 4"/></svg></button>
+              </div>
+            </div>
+            <span class="compose-hint">Enter 发送</span>
+          </form>
+        </div>
       </section>
       <button class="mark add-mark" type="button" hidden>标记</button>
       <button class="mark remove-mark" type="button" hidden>清除高亮</button>
@@ -142,14 +208,16 @@
   const panel = shadow.querySelector(".panel");
   const floatingBounds = new Map();
   const messagesNode = shadow.querySelector(".messages");
+  const shelfNode = shadow.querySelector(".shelf");
+  const form = shadow.querySelector("form");
   const contextNode = shadow.querySelector(".context");
   const quoteNode = contextNode.querySelector("span");
-  const form = shadow.querySelector("form");
   const input = shadow.querySelector("textarea");
   const send = shadow.querySelector(".send");
   const markButton = shadow.querySelector(".add-mark");
   const removeMarkButton = shadow.querySelector(".remove-mark");
   const toastNode = shadow.querySelector(".toast");
+  const tabButtons = [...shadow.querySelectorAll(".tab")];
   let toastTimer;
   let hoverTimer;
   let hoveredMark = null;
@@ -163,6 +231,113 @@
 
   function api(path, method, body) {
     return chrome.runtime.sendMessage({ type: "samepage-api", path, method, body });
+  }
+
+  function localPath(kind) {
+    const article = state.article;
+    const q = new URLSearchParams();
+    if (kind === "history") {
+      q.set("view", "history");
+      return `${LOCAL_ORIGIN}/library?${q}`;
+    }
+    if (kind === "journal" || kind === "arrange") {
+      q.set("view", "library");
+      if (kind === "arrange") q.set("arrange", "1");
+      if (article?.id) q.set("content_id", article.id);
+      return `${LOCAL_ORIGIN}/library?${q}`;
+    }
+    if (kind === "tour") return `${LOCAL_ORIGIN}/?tour=1`;
+    return `${LOCAL_ORIGIN}/library`;
+  }
+
+  async function openLocal(kind) {
+    const url = localPath(kind);
+    const probe = await api("/api/messages?content_id=__ping__");
+    if (!probe || probe.status === 0) {
+      toast(probe?.error || "本机 SamePage 没有打开，请先启动服务再跳转");
+      return;
+    }
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  function setTab(tab) {
+    state.tab = tab;
+    for (const button of tabButtons) button.classList.toggle("on", button.dataset.tab === tab);
+    const onChat = tab === "chat";
+    messagesNode.hidden = !onChat;
+    shelfNode.hidden = onChat;
+    form.hidden = !onChat;
+    if (!onChat) renderShelf(tab);
+  }
+
+  async function renderShelf(tab) {
+    shelfNode.replaceChildren();
+    const loading = document.createElement("div");
+    loading.className = "shelf-empty";
+    loading.textContent = "正在读取本机记录…";
+    shelfNode.append(loading);
+    const library = await api("/api/library");
+    shelfNode.replaceChildren();
+    if (!library?.ok) {
+      const empty = document.createElement("div");
+      empty.className = "shelf-empty";
+      empty.textContent = library?.error || "读不到本机记录。确认 SamePage 已在 4181 启动后，再用下方按钮打开完整页面。";
+      shelfNode.append(empty);
+      return;
+    }
+    const data = library.data || {};
+    const head = document.createElement("div");
+    head.className = "shelf-head";
+    const title = document.createElement("b");
+    const meta = document.createElement("span");
+    head.append(title, meta);
+    shelfNode.append(head);
+
+    if (tab === "history") {
+      const articles = data.articles || data.history || [];
+      title.textContent = "浏览";
+      meta.textContent = `${articles.length} 篇`;
+      if (!articles.length) {
+        const empty = document.createElement("div");
+        empty.className = "shelf-empty";
+        empty.textContent = "还没有浏览记录。在知乎划线或聊几句后，会同步到本机浏览库。";
+        shelfNode.append(empty);
+      } else {
+        for (const item of articles.slice(0, 12)) {
+          const card = document.createElement("article");
+          card.className = "shelf-card";
+          const strong = document.createElement("strong");
+          strong.textContent = item.title || "未命名阅读";
+          const p = document.createElement("p");
+          p.textContent = item.excerpt || item.url || item.type || "";
+          card.append(strong, p);
+          shelfNode.append(card);
+        }
+      }
+      return;
+    }
+
+    const notes = data.notes || [];
+    const journals = data.journals || [];
+    title.textContent = "日记";
+    meta.textContent = `随记 ${notes.length} · 日记 ${journals.length}`;
+    if (!notes.length && !journals.length) {
+      const empty = document.createElement("div");
+      empty.className = "shelf-empty";
+      empty.textContent = "还没有随记或日记。先在「即聊即记」标记句子、点「记下来」，再到这里整理。";
+      shelfNode.append(empty);
+      return;
+    }
+    for (const item of [...journals, ...notes].slice(0, 12)) {
+      const card = document.createElement("article");
+      card.className = "shelf-card";
+      const strong = document.createElement("strong");
+      strong.textContent = item.title || item.content_title || (item.record_mode === "highlight" ? "原文标记" : "随记");
+      const p = document.createElement("p");
+      p.textContent = item.text || item.content || "";
+      card.append(strong, p);
+      shelfNode.append(card);
+    }
   }
 
   function clean(value) {
@@ -244,6 +419,16 @@
     };
   }
 
+  function guideText(article) {
+    const title = article?.title ? `《${article.title}》` : "这篇文章";
+    return `我们现在一起看${title}。\n\n知乎页上的书友负责「即聊即记」：划线标记、边读边聊。\n完整的浏览库、日记库、整理对话和引导，在本机 SamePage 里——用上方「浏览 / 日记」或下方「书友空间」「完整引导」跳转。`;
+  }
+
+  function ensureGuideMessage(article) {
+    if (state.messages.length) return;
+    state.messages = [{ role: "assistant", text: guideText(article), guide: true }];
+  }
+
   function renderMessages() {
     messagesNode.replaceChildren();
     for (const item of state.messages) {
@@ -253,7 +438,7 @@
       bubble.className = "bubble";
       bubble.textContent = item.text;
       row.append(bubble);
-      if (item.role === "user" || item.role === "assistant") {
+      if (!item.guide && (item.role === "user" || item.role === "assistant")) {
         const save = document.createElement("button");
         save.type = "button";
         save.className = "save";
@@ -277,12 +462,19 @@
   function openPanel() {
     panel.hidden = false;
     launcher.hidden = true;
+    placePanelClearOfNative();
+    if (!state.messages.length) {
+      ensureGuideMessage(state.article || readArticle());
+      renderMessages();
+    }
+    if (!state.article) syncArticle();
     input.focus();
   }
 
   function closePanel() {
     panel.hidden = true;
     launcher.hidden = false;
+    placeLauncherClearOfNative();
   }
 
   function clamp(value, min, max) {
@@ -373,18 +565,28 @@
   async function adoptArticle(article) {
     const changed = state.article?.id !== article.id;
     state.article = article;
-    if (!changed) return;
+    if (!changed) {
+      if (!state.messages.length) {
+        ensureGuideMessage(article);
+        renderMessages();
+      }
+      return;
+    }
     state.selection = "";
     state.selectionSource = "";
     state.paragraph = null;
     showContext();
     state.session = `reading-${article.id}`;
-    const loaded = await api(`/api/messages?content_id=${encodeURIComponent(article.id)}`);
-    const rows = loaded?.ok ? loaded.data?.messages || [] : [];
-    state.messages = rows.map((item) => ({ id: item.id, role: item.role, text: item.content }));
-    if (!state.messages.length) {
-      state.messages = [{ role: "assistant", text: `我们现在一起看《${article.title}》。选中一句话，点「标记」，会记进随记。` }];
+    try {
+      const loaded = await api(`/api/messages?content_id=${encodeURIComponent(article.id)}`);
+      const rows = loaded?.ok ? loaded.data?.messages || [] : [];
+      state.messages = rows
+        .map((item) => ({ id: item.id, role: item.role, text: item.content || item.text || "" }))
+        .filter((item) => item.text);
+    } catch {
+      state.messages = [];
     }
+    ensureGuideMessage(article);
     renderMessages();
   }
 
@@ -395,12 +597,27 @@
     }
     host.hidden = false;
     const article = readArticle();
-    if (!article) return;
+    if (!article) {
+      if (!panel.hidden && !state.messages.length) {
+        ensureGuideMessage(null);
+        renderMessages();
+      }
+      return;
+    }
+    // Show local tip first so the panel is never a blank white box while waiting on API.
+    if (!state.messages.length || state.article?.id !== article.id) {
+      if (state.article?.id !== article.id) state.messages = [];
+      ensureGuideMessage(article);
+      renderMessages();
+    }
     try {
       await publishReading(article);
       await adoptArticle(article);
       restoreHighlights(article.bodyNode);
     } catch (error) {
+      state.article = article;
+      ensureGuideMessage(article);
+      renderMessages();
       if (!panel.hidden) toast(error.message);
     }
   }
@@ -481,7 +698,7 @@
     }
   }
 
-  function addHighlight(range, body) {
+  function addHighlight(range, body, link) {
     if (!range.startContainer.isConnected || range.collapsed) return;
     for (const existing of markedRanges.keys()) {
       if (existing.compareBoundaryPoints(Range.START_TO_START, range) === 0
@@ -492,7 +709,7 @@
       const prefix = document.createRange();
       prefix.selectNodeContents(body);
       prefix.setEnd(range.startContainer, range.startOffset);
-      entry = { start: prefix.toString().length, text: range.toString() };
+      entry = { start: prefix.toString().length, text: range.toString(), noteId: link?.noteId || "", highlightId: link?.highlightId || "" };
       const stored = savedHighlights();
       if (!stored.some(item => sameHighlight(item, entry))) {
         sessionStorage.setItem(highlightKey(), JSON.stringify([...stored, entry].slice(-40)));
@@ -535,17 +752,25 @@
     if (hoveredMark) hoverTimer = setTimeout(hideRemoveMark, 200);
   }
 
-  function removeHoveredHighlight() {
+  async function removeHoveredHighlight() {
     if (!hoveredMark || !markedRanges.has(hoveredMark)) return;
     const entry = markedRanges.get(hoveredMark);
+    const range = hoveredMark;
+    if (entry?.noteId) {
+      const result = await api(`/api/highlights/${encodeURIComponent(entry.noteId)}`, "DELETE");
+      if (!result?.ok || result.data?.deleted !== true) {
+        toast(result?.error || result.data?.message || "摘录没有删除，高亮仍保留");
+        return;
+      }
+    }
     if (entry) {
       const kept = savedHighlights().filter(item => !sameHighlight(item, entry));
       sessionStorage.setItem(highlightKey(), JSON.stringify(kept));
     }
-    highlights.delete(hoveredMark);
-    markedRanges.delete(hoveredMark);
+    highlights.delete(range);
+    markedRanges.delete(range);
     hideRemoveMark();
-    toast("已清除这处高亮");
+    toast(entry?.noteId ? "已清除高亮，对应摘录也已删除" : "这处高亮没有关联摘录，只去掉了颜色");
   }
 
   async function applyMark() {
@@ -560,6 +785,8 @@
     const markedRange = range.cloneRange();
     selection.removeAllRanges();
     showContext();
+    ensureGuideMessage(article);
+    renderMessages();
     openPanel();
     try {
       await publishReading(article);
@@ -577,7 +804,8 @@
         toast("已记入随记");
         return;
       }
-      addHighlight(markedRange, source === "正文" ? article.bodyNode : null);
+      const saved = result.data || {};
+      addHighlight(markedRange, source === "正文" ? article.bodyNode : null, { noteId: saved.note_id || "", highlightId: saved.highlight_id || "" });
       toast("已标出，并记入随记");
     } catch (error) {
       toast(error.message);
@@ -608,14 +836,132 @@
     toast("已存入随记");
   }
 
+  function nativeCornerObstacles() {
+    const hostEl = document.getElementById(HOST_ID);
+    const hits = [];
+    const seen = new Set();
+    const cornerLeft = window.innerWidth - 180;
+    const cornerTop = window.innerHeight - 180;
+    for (const node of document.querySelectorAll("button, a, [role='button'], iframe, div, aside, section")) {
+      if (!node || node === hostEl || hostEl?.contains(node)) continue;
+      const style = getComputedStyle(node);
+      if (style.position !== "fixed" && style.position !== "sticky") continue;
+      if (style.visibility === "hidden" || style.display === "none" || Number(style.opacity) === 0) continue;
+      const rect = node.getBoundingClientRect();
+      if (rect.width < 24 || rect.height < 24) continue;
+      // Any fixed chrome occupying the bottom-right pocket (看山 FAB / Hi badge / panel).
+      if (rect.right < cornerLeft || rect.bottom < cornerTop) continue;
+      if (rect.left > window.innerWidth - 8 || rect.top > window.innerHeight - 8) continue;
+      const isFab = rect.width <= 140 && rect.height <= 140;
+      const isAssistantPanel = rect.width >= 220 && rect.height >= 280 && rect.left >= window.innerWidth * 0.3;
+      if (!isFab && !isAssistantPanel) continue;
+      const key = `${Math.round(rect.left)}:${Math.round(rect.top)}:${Math.round(rect.width)}:${Math.round(rect.height)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      hits.push({ rect, isFab, isAssistantPanel });
+    }
+    return hits;
+  }
+
+  function placeLauncherClearOfNative() {
+    if (floatingBounds.has(launcher) || launcher.hidden) return;
+    const size = 52;
+    const gap = 16;
+    let right = 120;
+    let bottom = 28;
+    for (const { rect, isAssistantPanel } of nativeCornerObstacles()) {
+      // Prefer sit to the left of 看山 FAB / expanded panel.
+      const fromRight = Math.ceil(window.innerWidth - rect.left + gap);
+      if (fromRight > right) right = fromRight;
+      const launcherLeft = window.innerWidth - right - size;
+      const launcherTop = window.innerHeight - bottom - size;
+      const overlap =
+        launcherLeft < rect.right + gap &&
+        launcherLeft + size > rect.left - gap &&
+        launcherTop < rect.bottom + gap &&
+        launcherTop + size > rect.top - gap;
+      if (overlap) {
+        if (isAssistantPanel) {
+          // Keep S beside the open 看山 window, not on its footer.
+          right = Math.max(right, fromRight);
+          bottom = Math.max(bottom, 28);
+        } else {
+          bottom = Math.max(bottom, Math.ceil(window.innerHeight - rect.top + gap));
+        }
+      }
+    }
+    right = Math.min(Math.max(right, 24), Math.max(24, window.innerWidth - size - 24));
+    bottom = Math.min(Math.max(bottom, 24), Math.max(24, window.innerHeight - size - 24));
+    Object.assign(launcher.style, {
+      right: `${right}px`,
+      bottom: `${bottom}px`,
+      left: "auto",
+      top: "auto",
+      width: `${size}px`,
+      height: `${size}px`,
+    });
+  }
+
+  function placePanelClearOfNative() {
+    if (floatingBounds.has(panel) || panel.hidden) return;
+    const panelWidth = panel.getBoundingClientRect().width || Math.min(360, window.innerWidth - 32);
+    const panelHeight = panel.getBoundingClientRect().height || Math.min(640, window.innerHeight * 0.72);
+    let right = 24;
+    let bottom = 96;
+    for (const { rect, isFab, isAssistantPanel } of nativeCornerObstacles()) {
+      if (isFab) {
+        bottom = Math.max(bottom, Math.ceil(window.innerHeight - rect.top + 16));
+      }
+      if (isAssistantPanel) {
+        // Park 书友 to the left of an open 看山 panel.
+        right = Math.max(right, Math.ceil(window.innerWidth - rect.left + 16));
+      }
+    }
+    right = Math.min(right, Math.max(16, window.innerWidth - panelWidth - 16));
+    bottom = Math.min(bottom, Math.max(16, window.innerHeight - panelHeight - 16));
+    Object.assign(panel.style, {
+      right: `${right}px`,
+      bottom: `${bottom}px`,
+      left: "auto",
+      top: "auto",
+    });
+  }
+
   bindFloatingDrag(launcher, launcher);
   bindFloatingDrag(shadow.querySelector("header"), panel);
   bindFloatingDrag(shadow.querySelector(".resize-grip"), panel, true);
   window.addEventListener("resize", () => {
     for (const [target, bounds] of floatingBounds) setFloatingBounds(target, bounds);
+    placeLauncherClearOfNative();
+    placePanelClearOfNative();
   });
+  placeLauncherClearOfNative();
+  let cornerRelayoutTimer = 0;
+  const scheduleCornerRelayout = () => {
+    if (cornerRelayoutTimer) return;
+    cornerRelayoutTimer = window.setTimeout(() => {
+      cornerRelayoutTimer = 0;
+      placeLauncherClearOfNative();
+      placePanelClearOfNative();
+    }, 120);
+  };
+  if (typeof MutationObserver === "function") {
+    new MutationObserver(scheduleCornerRelayout).observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["style", "class", "hidden"],
+    });
+  }
+  setInterval(scheduleCornerRelayout, 2000);
   launcher.addEventListener("click", openPanel);
   shadow.querySelector(".close").addEventListener("click", closePanel);
+  for (const button of tabButtons) {
+    button.addEventListener("click", () => setTab(button.dataset.tab));
+  }
+  for (const button of shadow.querySelectorAll("[data-jump]")) {
+    button.addEventListener("click", () => openLocal(button.dataset.jump));
+  }
   for (const button of [markButton, removeMarkButton]) {
     button.addEventListener("mousedown", (event) => {
       event.preventDefault();

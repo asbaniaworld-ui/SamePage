@@ -32,6 +32,8 @@ CREATE TABLE IF NOT EXISTS notes(
   entry_date TEXT DEFAULT '',
   entry_time TEXT DEFAULT '',
   is_demo INTEGER DEFAULT 0,
+  highlight_id TEXT DEFAULT '',
+  anchor_offset INTEGER,
   PRIMARY KEY (user_id, note_id)
 );
 CREATE TABLE IF NOT EXISTS memories(

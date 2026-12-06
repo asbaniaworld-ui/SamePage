@@ -6,10 +6,21 @@
   const launcher = document.createElement('button');
   launcher.type = 'button';
   launcher.className = 'sp-tour-launcher';
-  launcher.setAttribute('aria-label', '重新体验书友完整功能引导');
-  launcher.title = '重新体验书友完整功能引导';
-  launcher.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.25a8.75 8.75 0 1 0 8.75 8.75A8.76 8.76 0 0 0 12 3.25Zm0 15.6a6.85 6.85 0 1 1 6.85-6.85A6.86 6.86 0 0 1 12 18.85Zm-.05-10.9a2.55 2.55 0 0 0-2.57 2.43h1.9a.67.67 0 1 1 1.34.02c0 .42-.24.65-.76 1.02-.7.5-1.21 1.1-1.21 2.13v.35h1.9v-.28c0-.53.19-.78.74-1.19.62-.46 1.23-1.05 1.23-2.04a2.5 2.5 0 0 0-2.57-2.44Zm-.01 7.1a1.05 1.05 0 1 0 0 2.1 1.05 1.05 0 0 0 0-2.1Z"/></svg><span>体验引导</span>';
-  launcher.addEventListener('click', () => { location.href = '/?tour=1'; });
+  launcher.setAttribute('aria-label', '从即聊即记开始完整功能引导');
+  launcher.title = '从即聊即记开始，结束后会衔接到书友空间';
+  launcher.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.25a8.75 8.75 0 1 0 8.75 8.75A8.76 8.76 0 0 0 12 3.25Zm0 15.6a6.85 6.85 0 1 1 6.85-6.85A6.86 6.86 0 0 1 12 18.85Zm-.05-10.9a2.55 2.55 0 0 0-2.57 2.43h1.9a.67.67 0 1 1 1.34.02c0 .42-.24.65-.76 1.02-.7.5-1.21 1.1-1.21 2.13v.35h1.9v-.28c0-.53.19-.78.74-1.19.62-.46 1.23-1.05 1.23-2.04a2.5 2.5 0 0 0-2.57-2.44Zm-.01 7.1a1.05 1.05 0 1 0 0 2.1 1.05 1.05 0 0 0 0-2.1Z"/></svg><span>完整引导</span>';
+  launcher.addEventListener('click', () => {
+    try {
+      localStorage.removeItem(COMPLETE_KEY);
+      localStorage.removeItem(DISMISS_KEY);
+      localStorage.removeItem('samepage-space-tour-complete-v1');
+      localStorage.removeItem('samepage-space-tour-dismissed-v1');
+      sessionStorage.removeItem(STATE_KEY);
+      sessionStorage.removeItem('samepage-space-tour-v1');
+      sessionStorage.removeItem('samepage-space-tour-pending-v1');
+    } catch { /* Restart still opens the plaza tour. */ }
+    location.href = '/?tour=1';
+  });
   document.body.append(launcher);
 
   const STATE_KEY = 'samepage-full-tour-v1';
@@ -87,7 +98,7 @@
     if (step === 1) {
       return columnPage
         ? ['先打开一篇文章', '点击任一文章标题进入详情页，再选中一句正文。']
-        : ['标出一句原文', '拖选一句让你停下来的话，再点旁边的「标记」。原文会高亮，书友面板接着展开。'];
+        : ['标出一句原文', '拖选一句让你停下来的话，再点旁边的「高亮并记下」。原文会涂黄，并记入本次随记。'];
     }
     if (step === 2) return ['展开书友面板', '点击右下角的圆形书友按钮。悬停时它会展开名称。'];
     if (step === 3) return ['和书友聊一句', '输入一段感受或一个问题并发送，看看书友如何回应。'];
@@ -128,12 +139,13 @@
       if (sub === 1) return ['收起书友面板', '点击右上角 ×。收起后，知乎原本的作者和推荐栏目会显示出来。'];
       return ['重新展开书友面板', '点击右下角入口，确认它回到默认尺寸。'];
     }
-    if (step >= stepsTotal) {
-      return articlePage
-        ? ['回到专栏，完成体验', '点击左上角“知乎”回到专栏文章列表，完成书友全流程体验。']
-        : ['书友全流程体验完成', '你已经体验了从读文章、交流记录到搜索和日记整理的完整流程。'];
+    if (step === 12) {
+      return ['接下来去书友空间', '顶栏「书友空间」会打开浏览库和日记库。点它继续，把刚才记下的随记整理成日记。'];
     }
-    return ['返回专栏，完成体验', '点击左上角“知乎”回到专栏文章列表。'];
+    if (step >= stepsTotal) {
+      return ['即聊即记体验完成', '阅读现场的引导已经走完。点「进入书友空间」，衔接浏览库、日记库和整理对话。'];
+    }
+    return ['接下来去书友空间', '点顶栏「书友空间」，继续体验整理日记的完整空间。'];
   };
 
   const queryTarget = () => {
@@ -184,8 +196,8 @@
       if (sub === 1) return document.querySelector('#samepage-panel.sp-open .sp-panel-close');
       return document.querySelector('.sp-mobile-launcher');
     }
-    if (step === 12) return document.querySelector('.brand');
-    return null;
+    if (step === 12) return document.querySelector('.sp-space-link') || document.querySelector('a[href="/library"]') || document.querySelector('.brand');
+    return document.querySelector('.sp-space-link') || document.querySelector('a[href="/library"]');
   };
 
   const isVisible = (node) => !!node && node.isConnected && node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden' && !node.closest('[hidden]');
@@ -202,13 +214,16 @@
     progress.textContent = isComplete ? '体验完成' : `第 ${state.step + 1} 步 / ${stepsTotal}`;
     title.textContent = heading;
     copy.textContent = message;
-    skipButton.hidden = isComplete;
-    endButton.textContent = isComplete ? '完成' : '结束引导';
+    skipButton.hidden = false;
     if (isComplete) {
-      skipButton.hidden = false;
-      skipButton.textContent = '再体验一次';
+      skipButton.textContent = '稍后再说';
+      endButton.textContent = '进入书友空间';
+    } else if (state.step === 12) {
+      skipButton.textContent = '跳过并进入空间';
+      endButton.textContent = '结束引导';
     } else {
       skipButton.textContent = '跳过本项';
+      endButton.textContent = '结束引导';
     }
 
     if (isVisible(currentTarget)) {
@@ -285,8 +300,24 @@
     writeState();
     render();
   };
-  const finish = () => {
-    try { localStorage.setItem(DISMISS_KEY, '1'); } catch { /* Ignore disabled storage. */ }
+  const SPACE_PENDING_KEY = 'samepage-space-tour-pending-v1';
+  const goSpaceTour = (markComplete = true) => {
+    try {
+      if (markComplete) {
+        localStorage.setItem(COMPLETE_KEY, '1');
+        localStorage.removeItem(DISMISS_KEY);
+      } else {
+        localStorage.setItem(DISMISS_KEY, '1');
+      }
+      sessionStorage.setItem(SPACE_PENDING_KEY, '1');
+    } catch { /* Navigation still opens the reading space. */ }
+    clearState();
+    location.href = '/library?spaceTour=1';
+  };
+  const finish = (dismissOnly = true) => {
+    try {
+      if (dismissOnly) localStorage.setItem(DISMISS_KEY, '1');
+    } catch { /* Ignore disabled storage. */ }
     clearState();
     currentTarget?.classList.remove('sp-tour-target');
     if (intervalId) clearInterval(intervalId);
@@ -304,7 +335,8 @@
   };
 
   skipButton.addEventListener('click', () => {
-    if (state.step >= stepsTotal) { restart(); return; }
+    if (state.step >= stepsTotal) { finish(true); return; }
+    if (state.step === 12) { goSpaceTour(true); return; }
     if (columnPage && state.step === 0) {
       state.step = 1;
       writeState(); render();
@@ -313,10 +345,8 @@
     advance();
   });
   endButton.addEventListener('click', () => {
-    if (state.step >= stepsTotal) {
-      try { localStorage.setItem(COMPLETE_KEY, '1'); localStorage.removeItem(DISMISS_KEY); } catch { /* Ignore disabled storage. */ }
-    }
-    finish();
+    if (state.step >= stepsTotal) { goSpaceTour(true); return; }
+    finish(true);
   });
 
   document.addEventListener('keydown', (event) => {
@@ -328,10 +358,10 @@
       state.sub = 0;
       writeState();
     }
-    if (articlePage && state.step === 12 && event.target.closest('.brand')) {
-      state.step = stepsTotal;
-      state.sub = 0;
-      writeState();
+    const spaceLink = event.target.closest('.sp-space-link, a.sp-space-link, a[href="/library"], a[href^="/library?"]');
+    if (spaceLink && state.active && state.step >= 12) {
+      event.preventDefault();
+      goSpaceTour(true);
     }
   }, true);
   document.addEventListener('selectionchange', () => {

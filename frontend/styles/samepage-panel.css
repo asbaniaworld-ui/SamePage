@@ -73,7 +73,7 @@ body.sp-leaving>:not(.sp-floating-shell):not(.sp-toast){opacity:.28;transition:o
 @media(prefers-reduced-motion:reduce){.sp-floating-shell.sp-expanding,.sp-floating-shell.sp-expanding .sp-body,body.sp-leaving>:not(.sp-floating-shell):not(.sp-toast){transition:none}}
 .sp-resize-handle{position:absolute;top:0;left:0;z-index:6;width:28px;height:28px;padding:0;border:0;border-top-left-radius:16px;background:linear-gradient(135deg,#1772f6 0 46%,transparent 46%);cursor:nwse-resize}
 .sp-resize-handle:focus-visible{outline:3px solid rgba(23,114,246,.35);outline-offset:2px}
-.sp-mark-selection{position:fixed;z-index:2100;height:32px;padding:0 12px;border:0;border-radius:999px;background:#1772f6;color:#fff;font-size:13px;font-weight:650;box-shadow:0 8px 20px rgba(23,114,246,.32);cursor:pointer}
+.sp-mark-selection{position:fixed;z-index:2100;height:32px;padding:0 12px;border:0;border-radius:999px;background:#1772f6;color:#fff;font-size:13px;font-weight:650;box-shadow:0 8px 20px rgba(23,114,246,.32);cursor:pointer;white-space:nowrap}
 .sp-mark-selection[hidden]{display:none}
 label.search{display:flex;align-items:center;box-sizing:border-box;padding-right:4px}
 label.search:focus-within{border-color:#1772f6;box-shadow:0 0 0 1px #1772f6}
